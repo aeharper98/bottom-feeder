@@ -1,0 +1,9 @@
+// Cloudflare Workers Builds deploys the AI answer checker from this repo.
+// The game itself is served by GitHub Pages, not by this Worker.
+{
+  "name": "bottom-feeder",
+  "main": "checker/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true
+  // ANTHROPIC_API_KEY is a secret set in the Cloudflare dashboard; deploys keep it.
+}
