@@ -73,6 +73,10 @@ export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
+    // Diagnostics: names of configured settings only (never values).
+    if (request.method === "GET" && new URL(request.url).pathname === "/diag") {
+      return json({ settings: Object.keys(env || {}), version: "diag-1" }, 200, origin);
+    }
     if (request.method !== "POST") return json({ error: "POST only" }, 405, origin);
     if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: "origin" }, 403, origin);
 
