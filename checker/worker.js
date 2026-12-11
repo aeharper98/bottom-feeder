@@ -34,7 +34,7 @@ const HINTS = {
     "Only people who served as Chief Justice of the United States count (including John Rutledge's recess appointment). Associate Justices who never became Chief do not.",
     "Must be a fictional character who is a lawyer (attorney, barrister, prosecutor, public defender) in a movie, TV show, book, play, comic or video game. Real lawyers do not count. Judges and non-lawyers (e.g. Erin Brockovich, a paralegal) do not count. A last name alone is fine if it clearly points to one well-known fictional lawyer.",
     "Must be a genuine Latin phrase used in law. Law French (voir dire, oyez) and non-legal Latin do not count.",
-    "Must be a recognized affirmative defense in U.S. civil or criminal law (one the defendant must raise and usually prove, e.g. those listed in FRCP 8(c), or criminal justification/excuse defenses). A simple denial, an alibi, or a plea does not count.",
+    "Must be a recognized affirmative defense in U.S. civil or criminal law (one the defendant must raise and usually prove, e.g. those listed in FRCP 8(c), or criminal justification/excuse defenses). Defenses not listed in FRCP 8(c) still count if U.S. courts commonly treat them as affirmative defenses (e.g. statute of repose, qualified immunity). A simple denial, an alibi, or a plea does not count.",
     "Must be a real, well-known trial (criminal, civil, impeachment or court-martial) held in the United States or the American colonies. Trials held outside the U.S. do not count. Supreme Court appeals with no famous trial behind them do not count. Fictional trials do not count.",
     "Must be an intentional tort. Negligence and strict-liability torts do not count.",
     "Must be the LATER U.S. Supreme Court case that did the overruling. The earlier case that got overruled does not count, nor does a case that merely limited or distinguished precedent.",
@@ -98,7 +98,7 @@ export default {
     if (!question || !answer) return json({ error: "bad request" }, 400, origin);
 
     // Cached verdict? (free)
-    const key = new Request(`https://cache.bottom-feeder/v3/${body.d}/${body.q}/${encodeURIComponent(normalize(answer))}`);
+    const key = new Request(`https://cache.bottom-feeder/v4/${body.d}/${body.q}/${encodeURIComponent(normalize(answer))}`);
     const cache = caches.default;
     const hit = await cache.match(key);
     if (hit) {
