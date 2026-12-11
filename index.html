@@ -4,45 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bottom Feeder</title>
-<meta name="description" content="A daily legal trivia game. Name the rarest right answer. The lower you go, the more successful you get.">
+<meta name="description" content="A daily legal trivia game. Name the rarest right answer and ride the elevator down. The lower you go, the more successful you get.">
 <meta property="og:title" content="Bottom Feeder">
-<meta property="og:description" content="Seven law questions. Obvious answers keep you upstairs. Obscure right answers send you down to the basement.">
+<meta property="og:description" content="Seven law questions. Every answer rides the elevator. Obscure right answers go all the way down to Bottom Feeder.">
 <meta name="theme-color" content="#24130b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--wood:#4a2a1a;--wood2:#3c2114;--pad:#f7e9a6;--rule:#cdbf7d;--ink:#1d2747;--mut:#5b5f73;--brass:#d9a441;--brass2:#a8772a;--burg:#8c2f39;--green:#2f6b3f;--red:#b3262f;--px:"Press Start 2P",ui-monospace,monospace;--ty:"Courier Prime","Courier New",monospace;--carH:56px;--carL:4px}
+:root{--wood:#4a2a1a;--wood2:#3c2114;--pad:#f7e9a6;--rule:#cdbf7d;--ink:#1d2747;--mut:#5b5f73;--brass:#d9a441;--brass2:#a8772a;--burg:#8c2f39;--green:#2f6b3f;--red:#b3262f;--px:"Press Start 2P",ui-monospace,monospace;--ty:"Courier Prime","Courier New",monospace}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);font:17px/1.45 var(--ty);background:repeating-linear-gradient(90deg,var(--wood) 0 46px,var(--wood2) 46px 50px);min-height:100vh;min-height:100dvh}
 header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:#24130b;color:var(--brass);border-bottom:4px solid var(--brass2)}
 header h1{font:15px/1.3 var(--px);margin:0;letter-spacing:.03em}
 #snd{margin-left:auto;font:9px var(--px);background:transparent;color:var(--brass);border:2px solid var(--brass2);min-height:40px;min-width:44px;padding:0 10px;cursor:pointer;box-shadow:none}
-main{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;max-width:900px;margin:0 auto;padding:14px max(12px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:980px;margin:0 auto;padding:12px max(10px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 
-/* elevator shaft */
-.shaft{position:sticky;top:12px;align-self:start;height:min(456px,calc(100dvh - 110px));min-height:330px;background:linear-gradient(180deg,#e7bb5d,#c18b33);border:3px solid #7a521c;box-shadow:inset 0 0 0 2px #f3d38a,4px 4px 0 rgba(0,0,0,.35);padding:6px}
-.track{position:relative;height:100%;background:#1b120a;display:flex;flex-direction:column}
-.fl{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:8px;border-bottom:2px dashed #4a3418;padding:0 4px}
-.fl:last-child{border-bottom:0;background:repeating-linear-gradient(45deg,#2a1a0d 0 6px,#1b120a 6px 12px)}
-.fl b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#3a2a14;border:2px solid #7a521c;font:8px var(--px);color:#c9a46a}
-.fl.on b{background:#ffb23e;border-color:#ffe3a0;color:#3a1d00;box-shadow:0 0 8px 2px #ffcf6e}
-.fl span{display:none;font:8px/1.4 var(--px);color:#c9a46a;margin-left:calc(var(--carH) + 6px)}
-.fl.on span{color:#ffcf6e}
-.cable{position:absolute;left:calc(var(--carL) + (var(--carH) - 10px) / 2 - 1px);width:2px;top:0;background:#8a7a60;height:var(--top);transition:height .9s ease-in-out}
-.car{position:absolute;left:var(--carL);top:var(--top);width:calc(var(--carH) - 10px);height:var(--carH);background:linear-gradient(90deg,#8d9aa3,#c9d2d8 50%,#8d9aa3);border:2px solid #d9a441;overflow:hidden;display:flex;justify-content:center;align-items:flex-end;transition:top .9s ease-in-out}
-.car svg{width:84%;height:auto;image-rendering:pixelated;display:block}
-.doors{position:absolute;inset:0;display:flex;pointer-events:none}
-.doors i{flex:1;background:repeating-linear-gradient(90deg,#9aa6ae 0 4px,#b8c2c9 4px 8px);transition:transform .3s steps(5)}
-.doors i:first-child{border-right:1px solid #6c777e}
-.car.open .doors i:first-child{transform:translateX(-100%)}.car.open .doors i:last-child{transform:translateX(100%)}
-.car.shake{animation:shake .4s}
-@keyframes shake{0%,100%{translate:0}25%{translate:-3px}75%{translate:3px}}
-.track{--top:calc(var(--f,0) * 100% / 6 + (100% / 6 - var(--carH)) / 2)}
+/* the tower scene */
+.scene{position:relative;height:min(46vh,360px);min-height:280px;overflow:hidden;border:4px solid #1b1b1b;box-shadow:4px 4px 0 rgba(0,0,0,.35);background:#86c9ef}
+#world{position:absolute;left:0;top:0;width:100%;height:auto;display:block;will-change:transform}
+.counter{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:6px;background:#1b120a;border:3px solid var(--brass);padding:6px 8px;font:14px var(--px);color:#ff6b3d;text-shadow:0 0 6px #ff6b3d;min-width:78px;justify-content:center;z-index:2}
+.counter i{font-style:normal;font-size:10px;color:#ffcf6e;text-shadow:none;opacity:0}
+.counter.down i{opacity:1;animation:blink .5s steps(2) infinite}
+.toast{position:absolute;left:8px;right:8px;bottom:10px;text-align:center;z-index:2;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s}
+.toast.on{opacity:1;transform:none}
+.toast b{display:inline-block;font:11px/1.5 var(--px);background:#1b120a;color:#ffcf6e;border:3px solid var(--brass);padding:6px 10px}
+@keyframes blink{50%{opacity:.2}}
+/* svg bits */
+.cloud{animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(480px)}}
+.beacon{animation:blink 1.2s steps(2) infinite}
+.flick{animation:flick 6s steps(1) infinite}
+@keyframes flick{0%,70%{opacity:1}71%,85%{opacity:.15}86%{opacity:1}}
+.taxi{animation:taxi 9s linear infinite}
+@keyframes taxi{from{transform:translateX(-60px)}to{transform:translateX(420px)}}
+.door{transition:transform .35s steps(5);transform-box:fill-box}
+#car.open .dl{transform:translateX(-100%)}#car.open .dr{transform:translateX(100%)}
+#car.shake{animation:shake .45s}
+@keyframes shake{0%,100%{translate:0}20%{translate:-3px}40%{translate:3px}60%{translate:-2px}80%{translate:2px}}
+.stop .room{fill:#2a2f3d;transition:fill .3s}
+.stop .props{opacity:.25;transition:opacity .3s}
+.stop.lit .room{fill:#ffe9a8}
+.stop.lit .props{opacity:1}
+.stop.lit .sign{fill:#ffb23e}
+.stop.lit .bulb{animation:blink .35s steps(2) infinite}
+.coin{opacity:0}
+.stop.lit .coin{animation:coin 1.4s ease-out infinite}
+@keyframes coin{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-46px)}}
 
 /* legal pad */
-.pad{background:var(--pad);background-image:repeating-linear-gradient(180deg,transparent 0 31px,var(--rule) 31px 32px);border-top:16px solid var(--burg);box-shadow:4px 4px 0 rgba(0,0,0,.35);padding:18px 16px 22px;min-height:330px}
-h2{font:13px/1.6 var(--px);margin:0 0 14px;color:var(--burg)}
+.pad{background:var(--pad);background-image:repeating-linear-gradient(180deg,transparent 0 31px,var(--rule) 31px 32px);border-top:16px solid var(--burg);box-shadow:4px 4px 0 rgba(0,0,0,.35);padding:16px 16px 20px}
+h2{font:13px/1.6 var(--px);margin:0 0 12px;color:var(--burg)}
 p{margin:0 0 12px}
 .mut{color:var(--mut)}.small{font-size:15px;color:var(--mut)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -54,22 +66,25 @@ button:disabled{opacity:.45}
 button:focus-visible,input:focus-visible{outline:3px dashed var(--burg);outline-offset:3px}
 label.toggle{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:16px}
 label.toggle input{width:22px;height:22px;accent-color:var(--burg)}
-.top{display:flex;justify-content:space-between;gap:10px;font:9px/1.6 var(--px);color:var(--burg);margin-bottom:12px}
-.prompt{font:700 22px/1.3 var(--ty);margin:0 0 16px;text-wrap:balance}
+.top{display:flex;justify-content:space-between;gap:10px;font:9px/1.6 var(--px);color:var(--burg);margin-bottom:10px}
+.prompt{font:700 21px/1.3 var(--ty);margin:0 0 14px;text-wrap:balance}
 form input{width:100%;font:18px var(--ty);min-height:52px;padding:0 12px;border:3px solid #1b1b1b;border-radius:0;background:#fffdf0;color:var(--ink);-webkit-appearance:none;margin-bottom:10px}
 form .row button{flex:1}
-.bar{height:12px;border:3px solid #1b1b1b;background:#fffdf0;margin-top:14px}
+.bar{height:12px;border:3px solid #1b1b1b;background:#fffdf0;margin-top:12px}
 .bar i{display:block;height:100%;width:100%;background:var(--burg)}
-.res{margin-top:16px;border-top:3px double var(--ink);padding-top:12px}
-.res .v{font:12px/1.5 var(--px);margin-bottom:6px}
+.res{margin-top:14px;border-top:3px double var(--ink);padding-top:10px}
+.res .v{font:11px/1.6 var(--px);margin-bottom:6px}
 .res .v.ok{color:var(--green)}.res .v.no{color:var(--red)}
 .res .ans{font:700 20px/1.3 var(--ty);margin:0 0 4px}
 .res a,.list a{color:var(--burg);font-weight:700;display:inline-block;padding:6px 0}
 .res button{width:100%;margin-top:10px}
-.review{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.ladder{list-style:none;padding:0;margin:14px 0 4px;display:grid;gap:4px;font-size:15px}
+.ladder li{display:flex;gap:10px;align-items:center}
+.ladder b{font:9px var(--px);min-width:34px;color:var(--burg)}
+.review{display:flex;gap:14px;align-items:center;margin-bottom:10px}
 .review svg{flex:none;width:72px;height:auto;image-rendering:pixelated;background:#fffdf0;border:3px solid #1b1b1b}
-.big{font:16px/1.4 var(--px);color:var(--burg)}
-#erank{font-size:11px}
+.big{font:11px/1.6 var(--px);color:var(--mut)}
+#erank{font-size:16px;margin:4px 0 0}
 .share{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.5 var(--ty);background:#fffdf0;border:3px dashed var(--ink);padding:12px;margin:12px 0}
 .end-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .end-btns .go{grid-column:1/-1}
@@ -78,22 +93,17 @@ form .row button{flex:1}
 .list .q{font:8px/1.8 var(--px);color:var(--burg)}
 .hide{display:none!important}
 
-@media(min-width:620px){
- :root{--carH:76px;--carL:38px}
- main{grid-template-columns:230px minmax(0,1fr);gap:24px;padding-top:28px}
+@media(min-width:760px){
+ main{grid-template-columns:400px minmax(0,1fr);gap:24px;padding-top:24px;align-items:start}
  header h1{font-size:18px}
- .shaft{height:540px;padding:8px}
- .fl b{width:28px;height:28px;font-size:10px}
- .fl span{display:block;margin-left:calc(var(--carH) - 4px)}
- .fl{justify-content:flex-start}
- .pad{padding:26px 30px 30px;min-height:540px}
- h2{font-size:15px}.prompt{font-size:26px}
+ .scene{position:sticky;top:16px;height:min(680px,calc(100vh - 110px))}
+ .pad{padding:24px 28px 28px}
+ h2{font-size:15px}.prompt{font-size:25px}
  form .row button{flex:none}
  .res button{width:auto}
- .review svg{width:104px}
- .big{font-size:24px}#erank{font-size:15px}
+ .review svg{width:96px}#erank{font-size:20px}
 }
-@media(prefers-reduced-motion:reduce){.car,.cable,.doors i{transition:none}.car.shake{animation:none}}
+@media(prefers-reduced-motion:reduce){.cloud,.taxi,.beacon,.flick,.stop.lit .coin,.stop.lit .bulb{animation:none}}
 </style>
 </head>
 <body>
@@ -102,27 +112,25 @@ form .row button{flex:1}
  <button id="snd" aria-pressed="true">♪ ON</button>
 </header>
 <main>
- <aside class="shaft" aria-label="Elevator">
-  <div class="track" id="track">
-   <div id="floors" style="display:contents"></div>
-   <div class="cable"></div>
-   <div class="car open" id="car"><svg id="mini" viewBox="0 0 14 16" aria-hidden="true"></svg><div class="doors"><i></i><i></i></div></div>
-  </div>
- </aside>
+ <div class="scene" id="scene" aria-label="The elevator">
+  <svg id="world" viewBox="0 0 360 1500" aria-hidden="true"></svg>
+  <div class="counter" id="counter"><span id="fnum">52</span><i>▼</i></div>
+  <div class="toast" id="toast"><b id="toastTxt"></b></div>
+ </div>
 
  <section class="pad" id="start">
   <h2>NAME THE RAREST RIGHT ANSWER.</h2>
-  <p>7 law questions, 25 seconds each.</p>
-  <p>Obvious answers keep you upstairs. Obscure <b>correct</b> answers send the elevator down. The lower you finish, the more successful the lawyer.</p>
-  <p class="mut">Wrong answers don't move you at all.</p>
-  <div class="row" style="margin-top:18px">
+  <p>7 law questions. Every right answer rides the elevator. The rarer the answer, the lower it goes, and the lower you go, the more successful the lawyer.</p>
+  <ul class="ladder" id="ladder"></ul>
+  <p class="mut" style="margin-top:8px">Wrong? Keep guessing until the clock runs out.</p>
+  <div class="row" style="margin-top:14px">
    <button class="go" id="go">START ▼</button>
    <label class="toggle"><input type="checkbox" id="bench"> No timer</label>
   </div>
  </section>
 
  <section class="pad hide" id="play">
-  <div class="top"><span id="qn"></span><span id="run"></span></div>
+  <div class="top"><span id="qn"></span></div>
   <p class="prompt" id="prompt"></p>
   <form id="form" autocomplete="off">
    <input id="inp" aria-label="Your answer" placeholder="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80">
@@ -139,8 +147,7 @@ form .row button{flex:1}
  </section>
 
  <section class="pad hide" id="end">
-  <div class="review"><svg id="hero" viewBox="0 0 14 16" aria-hidden="true"></svg><div><div class="big" id="ehrs"></div><h2 id="erank" style="margin:6px 0 0"></h2></div></div>
-  <p id="eline" class="mut" style="margin:0"></p>
+  <div class="review"><svg id="hero" viewBox="0 0 14 16" aria-hidden="true"></svg><div><div class="big">YOUR RANK</div><h2 id="erank"></h2><p id="eline" class="mut" style="margin:4px 0 0"></p></div></div>
   <div class="share" id="share"></div>
   <div class="end-btns">
    <button class="go" id="copy">COPY RESULT</button>
@@ -148,7 +155,7 @@ form .row button{flex:1}
    <button class="alt" id="again">PLAY AGAIN</button>
   </div>
   <p class="small" id="copied" role="status" style="margin:10px 0 0;min-height:1.5em"></p>
-  <h2 style="margin-top:20px">YOUR ANSWERS</h2>
+  <h2 style="margin-top:18px">YOUR ANSWERS</h2>
   <ul class="list" id="list"></ul>
  </section>
 </main>
@@ -380,15 +387,16 @@ const LINK="https://aeharper98.github.io/bottom-feeder/";
 /* AI checker for answers not on the list (see checker/). Empty = list only. */
 const CHECK_URL="https://bottom-feeder.adamellisharper.workers.dev/";
 const AI_PTS=75;
-const SQ=p=>p>=100?"🟪":p>=90?"🟥":p>=75?"🟧":p>=50?"🟨":p>=25?"🟩":p>0?"🟦":"⬜";
+
+/* Each right answer lands on one floor, by rarity. */
 const FLOORS=[
- {f:"6",min:0,name:"Pro Se",line:"Bold of you to represent yourself.",v:{c:"#8b96a3",t:"c",b:"#c8a26b",h:"#6b4a2e"}},
- {f:"5",min:150,name:"Doc Reviewer",line:"A windowless room where it is always Tuesday.",v:{c:"#6d6d6d",t:"#4a4a4a",b:"#ffffff",h:"#3b2a1e"}},
- {f:"4",min:250,name:"Associate",line:"Billable, at least.",v:{c:"#24345e",t:"#a02c2c",b:"#6b3d1f",h:"#3b2a1e"}},
- {f:"3",min:350,name:"Of Counsel",line:"Nobody knows what you do, including you.",v:{c:"#3a3a3a",t:"#7d1f3a",b:"#6b3d1f",h:"#9a9a9a"}},
- {f:"2",min:450,name:"Billboard Lawyer",line:"Your face is on a bus bench.",v:{c:"#2e6fd8",t:"#f2c94c",b:"#6b3d1f",h:"#3b2a1e"}},
- {f:"B",min:550,name:"Bottom Feeder",line:"Corner office in the basement.",v:{c:"#f4f1e6",t:"y",b:"#f2c94c",h:"#111",shades:1}}];
-const floorOf=s=>{let k=0;FLOORS.forEach((F,j)=>{if(s>=F.min)k=j});return k};
+ {num:"52",name:"Pro Se",line:"Kitchen-table lawyering. Bold.",sq:"🟦",props:"🍳 📄 🪑",v:{c:"#8b96a3",t:"c",b:"#c8a26b",h:"#6b4a2e"}},
+ {num:"41",name:"Doc Reviewer",line:"A windowless room where it is always Tuesday.",sq:"🟩",props:"📦 📦 🔦 📦",v:{c:"#6d6d6d",t:"#4a4a4a",b:"#ffffff",h:"#3b2a1e"}},
+ {num:"30",name:"Associate",line:"Billable, at least.",sq:"🟨",props:"💻 ☕ ⏱️ ☕",v:{c:"#24345e",t:"#a02c2c",b:"#6b3d1f",h:"#3b2a1e"}},
+ {num:"19",name:"Of Counsel",line:"Nobody knows what you do, including you.",sq:"🟧",props:"🛋️ 🪴 ❓",v:{c:"#3a3a3a",t:"#7d1f3a",b:"#6b3d1f",h:"#9a9a9a"}},
+ {num:"8",name:"Billboard Lawyer",line:"Your face is on a bus bench. Injured? Call you.",sq:"🟥",props:"📞 💸 📺",v:{c:"#2e6fd8",t:"#f2c94c",b:"#6b3d1f",h:"#3b2a1e"}},
+ {num:"B3",name:"Bottom Feeder",line:"Corner office in the basement. Never more successful, never less respected.",sq:"🟪",props:"💰 🐟 🛁 💰",v:{c:"#f4f1e6",t:"y",b:"#f2c94c",h:"#111",shades:1}}];
+const depthOf=p=>p>=100?5:p>=90?4:p>=75?3:p>=50?2:p>=25?1:0;
 
 const STATES="alabama,alaska,arizona,arkansas,california,colorado,connecticut,delaware,florida,georgia,hawaii,idaho,illinois,indiana,iowa,kansas,kentucky,louisiana,maine,maryland,massachusetts,michigan,minnesota,mississippi,missouri,montana,nebraska,nevada,new hampshire,new jersey,new mexico,new york,north carolina,north dakota,ohio,oklahoma,oregon,pennsylvania,rhode island,south carolina,south dakota,tennessee,texas,utah,vermont,virginia,washington,west virginia,wisconsin,wyoming".split(",");
 const norm=(s,kind)=>{
@@ -438,14 +446,109 @@ function sprite(v){
 
 
 const $=id=>document.getElementById(id);
-$("floors").innerHTML=FLOORS.map((F,j)=>`<div class="fl" data-k="${j}"><b>${F.f}</b><span>${F.name.toUpperCase()}</span></div>`).join("");
-function place(s){
- const k=floorOf(s),lo=FLOORS[k].min,hi=k<5?FLOORS[k+1].min:lo;
- const f=k<5?k+Math.min(1,(s-lo)/(hi-lo))*.5:5;
- $("track").style.setProperty("--f",f.toFixed(3));
- document.querySelectorAll(".fl").forEach(el=>el.classList.toggle("on",+el.dataset.k===k));
- $("mini").innerHTML=sprite(FLOORS[k].v);
+const NS="http://www.w3.org/2000/svg";
+
+/* ---------- the world (360 × 1500 units) ---------- */
+const G=1150,TOP=150,NF=52,FH=(G-TOP)/NF,CH=26,SX=274,SW=26;
+const floorBottom=n=>G-(n-1)*FH;
+const STOP_Y=[floorBottom(52),floorBottom(41),floorBottom(30),floorBottom(19),floorBottom(8),G+205];
+function buildWorld(){
+ let s=`<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa3e0"/><stop offset=".75" stop-color="#b9e4fb"/><stop offset="1" stop-color="#f6e3b0"/></linearGradient>
+ <pattern id="win" width="22" height="${FH}" patternUnits="userSpaceOnUse" x="88" y="${TOP}"><rect x="3" y="3" width="16" height="${FH-6}" fill="#29425f"/><rect x="3" y="3" width="5" height="${FH-6}" fill="#3b5d82"/></pattern>
+ <pattern id="dirt" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#5a3b22"/><rect x="2" y="3" width="3" height="2" fill="#6e4a2c"/><rect x="10" y="10" width="2" height="2" fill="#4a2f1b"/></pattern>
+ </defs>
+ <rect width="360" height="${G}" fill="url(#sky)"/>`;
+ // clouds
+ [[60,30,38],[300,24,52],[520,16,30],[900,30,44],[700,20,26]].forEach(([y,w,dur],k)=>{
+  s+=`<g class="cloud" style="animation-duration:${dur}s;animation-delay:-${k*7}s"><g transform="translate(0 ${y})" fill="#fff" opacity=".92"><rect x="0" y="8" width="${w*2}" height="10"/><rect x="${w*.4}" y="0" width="${w}" height="10"/><rect x="${w*1.2}" y="4" width="${w*.6}" height="6"/></g></g>`;
+ });
+ // background skyline
+ const bg=[[0,90,"#7d9bb5"],[30,160,"#8aa6bf"],[300,130,"#7d9bb5"],[330,210,"#8aa6bf"],[-10,60,"#6f8ca6"]];
+ bg.forEach(([x,h,c])=>{s+=`<rect x="${x}" y="${G-h}" width="44" height="${h}" fill="${c}"/>`});
+ // tower crown + antenna
+ s+=`<rect x="178" y="${TOP-112}" width="4" height="82" fill="#3c4655"/><rect x="175" y="${TOP-118}" width="10" height="8" fill="#e53935" class="beacon"/>
+ <rect x="100" y="${TOP-34}" width="160" height="34" fill="#4a5668"/><rect x="112" y="${TOP-46}" width="136" height="14" fill="#56637a"/>
+ <rect x="84" y="${TOP}" width="192" height="${G-TOP}" fill="#5d6b80"/>
+ <rect x="88" y="${TOP}" width="176" height="${G-TOP}" fill="url(#win)"/>
+ <rect x="84" y="${TOP}" width="6" height="${G-TOP}" fill="#4a5668"/>`;
+ // lit windows (seeded)
+ let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ for(let f=1;f<=NF;f++){for(let c=0;c<8;c++){if(rnd()<.18){const y=G-f*FH+3;s+=`<rect x="${88+c*22+3}" y="${y}" width="16" height="${FH-6}" fill="#ffe08a"${rnd()<.25?' class="flick" style="animation-delay:-'+(rnd()*6).toFixed(1)+'s"':''}/>`}}}
+ // elevator shaft (glass, outside the tower)
+ s+=`<rect x="${SX-2}" y="${TOP-30}" width="${SW+6}" height="${G+212-TOP+30}" fill="#9fd3ec" opacity=".35"/>
+ <rect x="${SX-2}" y="${TOP-30}" width="2" height="${G+212-TOP+30}" fill="#3c4655"/><rect x="${SX+SW+2}" y="${TOP-30}" width="2" height="${G+212-TOP+30}" fill="#3c4655"/>`;
+ // ground, street, lobby
+ s+=`<rect x="0" y="${G}" width="360" height="${1500-G}" fill="url(#dirt)"/>
+ <rect x="0" y="${G-6}" width="360" height="10" fill="#8f9399"/><rect x="0" y="${G+4}" width="360" height="18" fill="#3a3d42"/>
+ ${[0,1,2,3,4,5,6,7,8].map(k=>`<rect x="${k*44+8}" y="${G+12}" width="20" height="3" fill="#e8d36a"/>`).join("")}
+ <g class="taxi"><rect x="0" y="${G+5}" width="34" height="10" fill="#f2c94c"/><rect x="7" y="${G}" width="18" height="7" fill="#f2c94c"/><rect x="9" y="${G+1}" width="6" height="5" fill="#9fd3ec"/><rect x="17" y="${G+1}" width="6" height="5" fill="#9fd3ec"/><rect x="4" y="${G+14}" width="7" height="6" fill="#111"/><rect x="23" y="${G+14}" width="7" height="6" fill="#111"/></g>
+ <rect x="150" y="${G-30}" width="60" height="24" fill="#2b2f36"/><rect x="156" y="${G-26}" width="22" height="20" fill="#9fd3ec"/><rect x="182" y="${G-26}" width="22" height="20" fill="#9fd3ec"/>
+ <rect x="20" y="${G-30}" width="10" height="24" fill="#6b4a2e"/><rect x="10" y="${G-48}" width="30" height="22" fill="#3f8f4f"/>
+ <rect x="316" y="${G-30}" width="10" height="24" fill="#6b4a2e"/><rect x="306" y="${G-48}" width="30" height="22" fill="#3f8f4f"/>`;
+ // basement levels
+ s+=`<rect x="60" y="${G+24}" width="${SX-60+SW+8}" height="190" fill="#3a2a1c"/>
+ <rect x="70" y="${G+70}" width="200" height="4" fill="#7c8a93"/><rect x="70" y="${G+132}" width="200" height="4" fill="#7c8a93"/>
+ <text x="70" y="${G+62}" font-family="Press Start 2P" font-size="8" fill="#c9a46a">B1</text><text x="70" y="${G+124}" font-family="Press Start 2P" font-size="8" fill="#c9a46a">B2</text>`;
+ // stops: a lit room + a sign
+ FLOORS.forEach((F,k)=>{
+  const yb=STOP_Y[k],h=k===5?62:FH*2,y=yb-h,x=k===5?66:92,w=k===5?SX-72:SX-96;
+  s+=`<g class="stop" id="stop${k}"><rect class="room" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  s+=`<text class="props" x="${x+w/2}" y="${yb-(k===5?16:6)}" text-anchor="middle" font-size="${k===5?20:13}">${F.props}</text>`;
+  if(k===5){for(let c=0;c<7;c++)s+=`<text class="coin" x="${x+14+c*26}" y="${yb-30}" font-size="10" style="animation-delay:${(c*.19).toFixed(2)}s">🪙</text>`}
+  const sy=k===5?y+4:y+2;
+  s+=`<rect class="sign" x="4" y="${sy}" width="74" height="22" fill="#c9a46a" stroke="#1b1b1b" stroke-width="2"/><text x="41" y="${sy+9}" text-anchor="middle" font-family="Press Start 2P" font-size="6" fill="#1b1b1b">${F.num}</text><text x="41" y="${sy+18}" text-anchor="middle" font-family="Press Start 2P" font-size="${F.name.length>12?4.3:5}" fill="#1b1b1b">${F.name.toUpperCase()}</text>`;
+  if(k===4){ // the billboard
+   const by=y-70;
+   s+=`<rect x="10" y="${by}" width="66" height="40" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><rect x="40" y="${by+40}" width="4" height="${G-by-40}" fill="#3c4655"/>
+   <svg x="13" y="${by+4}" width="22" height="25" viewBox="0 0 14 16">${sprite(F.v)}</svg>
+   <text x="56" y="${by+14}" text-anchor="middle" font-family="Press Start 2P" font-size="5" fill="#b3262f">HURT?</text><text x="56" y="${by+24}" text-anchor="middle" font-family="Press Start 2P" font-size="5" fill="#1b1b1b">CALL</text><text x="56" y="${by+33}" text-anchor="middle" font-family="Press Start 2P" font-size="5" fill="#1b1b1b">ME!</text>
+   ${[0,1,2,3,4].map(c=>`<rect class="bulb" x="${14+c*14}" y="${by-5}" width="4" height="4" fill="#ffcf6e" style="animation-delay:${c%2*.17}s"/>`).join("")}`;
+  }
+  s+=`</g>`;
+ });
+ // the car
+ s+=`<g id="car" class="open"><rect x="${SX}" y="0" width="${SW}" height="${CH}" fill="#c9d2d8" stroke="#d9a441" stroke-width="2"/><svg id="carGuy" x="${SX+4}" y="3" width="18" height="22" viewBox="0 0 14 16"></svg><rect class="door dl" x="${SX+1}" y="1" width="${SW/2-1}" height="${CH-2}" fill="#9aa6ae"/><rect class="door dr" x="${SX+SW/2}" y="1" width="${SW/2-1}" height="${CH-2}" fill="#8d99a1"/></g>`;
+ $("world").innerHTML=s;
 }
+
+/* ---------- camera + ride ---------- */
+let carY=STOP_Y[0]-CH,riding=false;
+function scale(){return $("scene").clientWidth/360}
+function frame(){
+ const s=scale(),vh=$("scene").clientHeight/s;
+ const cam=Math.max(0,Math.min(1500-vh,carY+CH/2-vh*.55));
+ $("world").style.transform=`translateY(${-cam*s}px)`;
+ $("car").setAttribute("transform",`translate(0 ${carY})`);
+ const b=carY+CH;
+ $("fnum").textContent=b<=G+2?String(Math.max(1,Math.min(52,Math.round((G-b)/FH)+1))):"B"+Math.min(3,Math.max(1,Math.ceil((b-G)/68)));
+}
+function guyFor(y){let k=0;STOP_Y.forEach((sy,j)=>{if(y+CH>=sy-1)k=j});return FLOORS[k].v}
+function light(k){document.querySelectorAll(".stop").forEach((el,j)=>el.classList.toggle("lit",j===k))}
+function toast(t){$("toastTxt").textContent=t;$("toast").classList.toggle("on",!!t)}
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function ride(k,fast){
+ return new Promise(res=>{
+  const from=carY,to=STOP_Y[k]-CH,dist=Math.abs(to-from);
+  light(-1);toast("");
+  if(!dist||reduce){carY=to;$("carGuy").innerHTML=sprite(guyFor(carY));frame();res();return}
+  const car=$("car");car.classList.remove("open");$("counter").classList.toggle("down",to>from);
+  const dur=fast?700:Math.min(3400,900+dist*2.1);let passed=new Set();
+  setTimeout(()=>{
+   const t0=performance.now();
+   const step=now=>{
+    const t=Math.min(1,(now-t0)/dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    carY=from+(to-from)*e;frame();
+    if(!fast){STOP_Y.forEach((sy,j)=>{if(j&&j!==k&&!passed.has(j)&&carY+CH>=sy&&to>from){passed.add(j);beep([[1568,.05]])}})}
+    $("carGuy").innerHTML=sprite(guyFor(carY));
+    if(t<1)requestAnimationFrame(step);
+    else{$("counter").classList.remove("down");setTimeout(()=>{car.classList.add("open");res()},120)}
+   };
+   requestAnimationFrame(step);
+  },fast?0:380);
+ });
+}
+addEventListener("resize",frame);
 
 /* sound */
 let snd=true,ac=null;
@@ -464,39 +567,40 @@ function linkFor(P,A){
 }
 function addLink(el,L){if(!L)return;const a=document.createElement("a");a.textContent=L[0];a.href=L[1];a.target="_blank";a.rel="noopener";el.append(a)}
 
-/* game */
+/* ---------- game ---------- */
 const show=id=>{for(const s of ["start","play","end"])$(s).classList.toggle("hide",s!==id)};
-let i=0,results=[],t0=0,tick=null,locked=false;
-const LIMIT=25000,hrs=p=>(p/10).toFixed(1);
+let i=0,results=[],t0=0,tick=null,locked=false,timedOut=false;
+const LIMIT=25000;
 try{$("bench").checked=localStorage.getItem("bf-bench")==="1"}catch(e){}
 $("bench").addEventListener("change",e=>{try{localStorage.setItem("bf-bench",e.target.checked?"1":"0")}catch(err){}});
-const total=()=>results.reduce((s,r)=>s+r.pts,0);
-function ride(moved){
- const c=$("car");
- if(!moved){c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");return}
- c.classList.remove("open");
- setTimeout(()=>{place(total());setTimeout(()=>c.classList.add("open"),900)},300);
-}
+$("ladder").innerHTML=FLOORS.map(F=>`<li><b>${F.num}</b>${F.name}</li>`).join("");
+const isPhone=()=>matchMedia("(max-width:759px)").matches;
 
-function ask(){
- const P=DOCKET[i];locked=false;
- $("qn").textContent=`${i+1} / 7`;$("run").textContent=`${hrs(total())} HRS`;
- $("prompt").textContent=P.q;$("inp").value="";$("inp").disabled=false;$("sub").disabled=false;$("skip").disabled=false;
- $("res").classList.add("hide");show("play");$("inp").focus();
+async function ask(){
+ const P=DOCKET[i];locked=true;timedOut=false;
+ $("qn").textContent=`QUESTION ${i+1} OF 7`;
+ $("prompt").textContent=P.q;$("inp").value="";
+ $("res").classList.add("hide");$("meter").classList.add("hide");show("play");
+ if(carY!==STOP_Y[0]-CH)await ride(0,true);
+ light(-1);toast("");locked=false;
+ $("inp").disabled=false;$("sub").disabled=false;$("skip").disabled=false;$("inp").focus();
  const bench=$("bench").checked;$("meter").classList.toggle("hide",bench);$("bar").style.width="100%";
  clearInterval(tick);
- if(!bench){t0=Date.now();tick=setInterval(()=>{const left=Math.max(0,LIMIT-(Date.now()-t0));$("bar").style.width=(left/LIMIT*100)+"%";if(!left)submit(false)},100)}
+ if(!bench){t0=Date.now();tick=setInterval(()=>{const left=Math.max(0,LIMIT-(Date.now()-t0));$("bar").style.width=(left/LIMIT*100)+"%";if(!left){clearInterval(tick);submit(false,true)}},100)}
 }
 async function aiCheck(qi,raw){
  if(!CHECK_URL)return null;
  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
  try{const res=await fetch(CHECK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({d:1,q:qi,a:raw.slice(0,80)}),signal:ctl.signal});
-  if(!res.ok)return null;return await res.json()}catch(e){return null}finally{clearTimeout(to)}
+  if(!res.ok)return null;const v=await res.json();return v&&typeof v.correct==="boolean"?v:null}catch(e){return null}finally{clearTimeout(to)}
 }
-async function submit(pass){
- if(locked)return;locked=true;clearInterval(tick);
- const P=DOCKET[i],raw=pass?"":$("inp").value;let r=judge(P,raw);
- $("inp").disabled=true;$("sub").disabled=true;$("skip").disabled=true;$("inp").blur();
+async function submit(pass,timeout){
+ if(locked){if(timeout)timedOut=true;return}
+ const P=DOCKET[i],raw=pass?"":$("inp").value;
+ if(!pass&&!timeout&&!raw.trim())return;
+ locked=true;
+ let r=judge(P,raw);
+ $("inp").disabled=true;$("sub").disabled=true;$("skip").disabled=true;
  if(r.miss&&CHECK_URL){
   $("sub").textContent="CHECKING…";
   const v=await aiCheck(i,raw.trim());
@@ -506,45 +610,67 @@ async function submit(pass){
    r=again.A?again:{pts:AI_PTS,A:{name:v.canonical,note:v.note},ai:true};
   }else if(v&&v.note)r.msg=v.note;
  }
- r.raw=raw;r.pass=pass;results.push(r);
- const v=$("rv");
- if(r.pts){v.className="v ok";v.textContent=`✓ +${hrs(r.pts)} HRS`}
- else{v.className="v no";v.textContent=r.blank?(pass?"PASSED":"TIME'S UP"):"✗ NOT ACCEPTED"}
- $("rans").textContent=r.A?r.A.name:r.blank?"":`“${raw.trim()}”`;$("rans").classList.toggle("hide",!$("rans").textContent);
- $("rnote").textContent=r.A?r.A.note+(r.fuzzy?" (spelling fixed)":"")+(r.ai?" (Not on our list; checked by AI.)":""):r.msg||"";
+ const timeLeft=$("bench").checked||(!timedOut&&Date.now()-t0<LIMIT);
+ if(!r.pts&&!pass&&!timeout&&timeLeft){
+  /* wrong, but the clock is still running: try again */
+  const v=$("rv");v.className="v no";v.textContent="✗ NOT ACCEPTED · TRY AGAIN";
+  $("rans").textContent=`“${raw.trim()}”`;$("rans").classList.remove("hide");
+  $("rnote").textContent=r.msg||"";$("rlink").innerHTML="";$("next").classList.add("hide");
+  $("res").classList.remove("hide");
+  const c=$("car");c.classList.remove("shake");void c.getBBox();c.classList.add("shake");beep(BUZZ,"sawtooth");
+  $("inp").disabled=false;$("sub").disabled=false;$("skip").disabled=false;$("inp").value="";$("inp").focus();
+  locked=false;return;
+ }
+ clearInterval(tick);$("inp").blur();
+ r.raw=raw;r.pass=pass;r.depth=r.pts?depthOf(r.pts):-1;results.push(r);
+ const F=r.pts?FLOORS[r.depth]:null,v=$("rv");
+ if(F){v.className="v ok";v.textContent=`✓ FLOOR ${F.num} · ${F.name.toUpperCase()}`}
+ else{v.className="v no";v.textContent=pass?"PASSED":"TIME'S UP"}
+ $("rans").textContent=r.A?r.A.name:"";$("rans").classList.toggle("hide",!r.A);
+ $("rnote").textContent=r.A?r.A.note+(r.fuzzy?" (spelling fixed)":"")+(r.ai?" (Not on our list; checked by AI.)":""):"";
  $("rlink").innerHTML="";addLink($("rlink"),linkFor(P,r.A));
- $("next").textContent=i===6?"SEE RESULT ▼":"NEXT ▼";
- $("run").textContent=`${hrs(total())} HRS`;
- $("res").classList.remove("hide");$("meter").classList.add("hide");
- ride(r.pts>0);beep(r.pts>=90?BIG:r.pts?DING:BUZZ,r.pts?"square":"sawtooth");
+ $("next").textContent=i===6?"SEE YOUR RANK ▼":"NEXT ▼";$("next").classList.remove("hide");
+ $("meter").classList.add("hide");$("res").classList.add("hide");
+ if(isPhone())scrollTo({top:0,behavior:"smooth"});
+ if(F){
+  await ride(r.depth);
+  light(r.depth);toast(F.line);beep(r.depth>=4?BIG:DING);
+ }else{
+  const c=$("car");c.classList.remove("shake");void c.getBBox();c.classList.add("shake");
+  toast(pass?"Doors never closed.":"Time's up. Doors never closed.");beep(BUZZ,"sawtooth");
+ }
+ $("res").classList.remove("hide");
+ if(isPhone())setTimeout(()=>$("res").scrollIntoView({block:"nearest",behavior:"smooth"}),600);
  $("next").focus({preventScroll:true});
- $("res").scrollIntoView({block:"nearest",behavior:"smooth"});
 }
+const overall=()=>{const sum=results.reduce((s,r)=>s+Math.max(0,r.depth),0);return Math.round(sum/7)};
 function shareText(){
- const s=total(),F=FLOORS[floorOf(s)];
- return `BOTTOM FEEDER #1\nFloor ${F.f}: ${F.name} · ${hrs(s)} hrs\n${results.map(r=>SQ(r.pts)).join("")}\n${LINK}`;
+ const F=FLOORS[overall()];
+ return `BOTTOM FEEDER #1 · ${F.name}\n${results.map(r=>r.depth>=0?FLOORS[r.depth].sq:"⬜").join("")}\n${LINK}`;
 }
-function finish(){
- const s=total(),F=FLOORS[floorOf(s)];
- place(s);$("car").classList.add("open");$("hero").innerHTML=sprite(F.v);
- $("ehrs").textContent=hrs(s)+" HRS";$("erank").textContent=`FLOOR ${F.f}: ${F.name.toUpperCase()}`;$("eline").textContent=F.line;
+async function finish(){
+ const k=overall(),F=FLOORS[k];
+ show("end");
+ $("hero").innerHTML=sprite(F.v);$("erank").textContent=F.name.toUpperCase();$("eline").textContent=F.line;
  $("share").textContent=shareText();$("copied").textContent="";
  const ul=$("list");ul.innerHTML="";
- DOCKET.forEach((P,k)=>{const r=results[k],rare=P.all.find(a=>a.gem),li=document.createElement("li");
-  const q=document.createElement("div");q.className="q";q.textContent=`${k+1}. ${P.q}`;
-  const you=document.createElement("div");you.textContent=(r.A?`${SQ(r.pts)} ${r.A.name} · +${hrs(r.pts)}`:`⬜ ${r.blank?(r.pass?"Passed":"Time ran out"):"“"+r.raw.trim()+"”"}`);
+ DOCKET.forEach((P,j)=>{const r=results[j],rare=P.all.find(a=>a.gem),li=document.createElement("li");
+  const q=document.createElement("div");q.className="q";q.textContent=`${j+1}. ${P.q}`;
+  const you=document.createElement("div");you.textContent=r.A?`${FLOORS[r.depth].sq} ${r.A.name} · ${FLOORS[r.depth].name}`:`⬜ ${r.blank?(r.pass?"Passed":"Time ran out"):"“"+r.raw.trim()+"”"}`;
   li.append(q,you);addLink(li,linkFor(P,r.A));
-  if(rare!==r.A){const g=document.createElement("div");g.className="mut";g.textContent=`Rarest: ${rare.name} · ${rare.note}`;li.append(g);const L=linkFor(P,rare);if(L){L[0]=L[0].replace("the opinion","it");addLink(li,L)}}
+  if(rare!==r.A){const g=document.createElement("div");g.className="mut";g.textContent=`Bottom Feeder answer: ${rare.name} · ${rare.note}`;li.append(g);const L=linkFor(P,rare);if(L){L[0]=L[0].replace("the opinion","it");addLink(li,L)}}
   ul.append(li)});
- show("end");scrollTo({top:0,behavior:"smooth"});beep(F.f==="B"?BIG.concat(BIG):DING);
+ scrollTo({top:0,behavior:"smooth"});
+ if(carY!==STOP_Y[0]-CH)await ride(0,true);
+ await ride(k);light(k);toast(F.name.toUpperCase());beep(k>=4?BIG.concat(BIG):DING);
 }
 async function copyIt(msg){
  const t=shareText();
  try{await navigator.clipboard.writeText(t);$("copied").textContent=msg||"Copied, with the link.";return true}
  catch(e){const r=document.createRange();r.selectNodeContents($("share"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$("copied").textContent="Couldn't copy automatically. The result is selected: copy it from there.";return false}
 }
-$("go").addEventListener("click",()=>{i=0;results=[];place(0);beep([[30,.01]]);ask()});
-$("again").addEventListener("click",()=>{i=0;results=[];place(0);show("start");scrollTo({top:0})});
+$("go").addEventListener("click",()=>{i=0;results=[];beep([[30,.01]]);ask()});
+$("again").addEventListener("click",async()=>{i=0;results=[];show("start");scrollTo({top:0});await ride(0,true);light(-1);toast("")});
 $("form").addEventListener("submit",e=>{e.preventDefault();submit(false)});
 $("skip").addEventListener("click",()=>submit(true));
 $("next").addEventListener("click",()=>{if(i===6)finish();else{i++;ask()}});
@@ -553,8 +679,8 @@ $("shareBtn").addEventListener("click",async()=>{
  if(navigator.share){try{await navigator.share({text:shareText()});return}catch(e){if(e&&e.name==="AbortError")return}}
  copyIt("Sharing isn't available here, so the result and link were copied instead.");
 });
-place(0);
-window.__bf={judge,DOCKET,shareText};
+buildWorld();$("carGuy").innerHTML=sprite(FLOORS[0].v);frame();
+window.__bf={judge,DOCKET,shareText,ride};
 }
 </script>
 </body>
