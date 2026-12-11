@@ -19,10 +19,10 @@
 const QUESTIONS = {
   "1": [
     "Name a Chief Justice of the United States.",
-    "Name a Supreme Court case about the Fourth Amendment.",
+    "Name a fictional lawyer from a movie, TV show or book.",
     "Name a Latin phrase lawyers still use.",
-    "Name an exception to the hearsay rule.",
-    "Name a federal court of appeals.",
+    "Name an affirmative defense.",
+    "Name a famous trial in American history.",
     "Name an intentional tort.",
     "Name a case in which the Supreme Court overruled its own precedent.",
   ],
@@ -32,10 +32,10 @@ const QUESTIONS = {
 const HINTS = {
   "1": [
     "Only people who served as Chief Justice of the United States count (including John Rutledge's recess appointment). Associate Justices who never became Chief do not.",
-    "Must be a real U.S. Supreme Court decision whose main subject is the Fourth Amendment (searches, seizures, warrants, exclusionary rule). Lower-court cases and Fifth/Sixth Amendment cases do not count.",
+    "Must be a fictional character who is a lawyer (attorney, barrister, prosecutor, public defender) in a movie, TV show, book, play, comic or video game. Real lawyers do not count. Judges and non-lawyers (e.g. Erin Brockovich, a paralegal) do not count. A last name alone is fine if it clearly points to one well-known fictional lawyer.",
     "Must be a genuine Latin phrase used in law. Law French (voir dire, oyez) and non-legal Latin do not count.",
-    "Must be a recognized exception or exemption to the rule against hearsay (federal or a well-established state exception). Objections and other evidence rules do not count.",
-    "Must be one of the 13 U.S. Courts of Appeals (1st–11th, D.C., Federal Circuit). State courts and district courts do not count.",
+    "Must be a recognized affirmative defense in U.S. civil or criminal law (one the defendant must raise and usually prove, e.g. those listed in FRCP 8(c), or criminal justification/excuse defenses). A simple denial, an alibi, or a plea does not count.",
+    "Must be a real, well-known trial (criminal, civil, impeachment or court-martial) held in the United States or the American colonies. Trials held outside the U.S. do not count. Supreme Court appeals with no famous trial behind them do not count. Fictional trials do not count.",
     "Must be an intentional tort. Negligence and strict-liability torts do not count.",
     "Must be the LATER U.S. Supreme Court case that did the overruling. The earlier case that got overruled does not count, nor does a case that merely limited or distinguished precedent.",
   ],
@@ -98,7 +98,7 @@ export default {
     if (!question || !answer) return json({ error: "bad request" }, 400, origin);
 
     // Cached verdict? (free)
-    const key = new Request(`https://cache.bottom-feeder/v2/${body.d}/${body.q}/${encodeURIComponent(normalize(answer))}`);
+    const key = new Request(`https://cache.bottom-feeder/v3/${body.d}/${body.q}/${encodeURIComponent(normalize(answer))}`);
     const cache = caches.default;
     const hit = await cache.match(key);
     if (hit) {

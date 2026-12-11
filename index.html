@@ -24,6 +24,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:980px;m
 .scene{position:relative;height:min(46vh,360px);min-height:280px;overflow:hidden;border:4px solid #1b1b1b;box-shadow:4px 4px 0 rgba(0,0,0,.35);background:#86c9ef}
 #world{position:absolute;left:0;top:0;width:100%;height:auto;display:block;will-change:transform}
 .counter{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:6px;background:#1b120a;border:3px solid var(--brass);padding:6px 8px;font:14px var(--px);color:#ff6b3d;text-shadow:0 0 6px #ff6b3d;min-width:78px;justify-content:center;z-index:2}
+.clock{position:absolute;left:8px;top:8px;background:#1b120a;border:3px solid var(--brass);padding:6px 8px;font:10px var(--px);color:#ffcf6e;white-space:nowrap}
 .counter i{font-style:normal;font-size:10px;color:#ffcf6e;text-shadow:none;opacity:0}
 .counter.down i{opacity:1;animation:blink .5s steps(2) infinite}
 .toast{position:absolute;left:8px;right:8px;bottom:10px;text-align:center;z-index:2;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s}
@@ -37,6 +38,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:980px;m
 .flick{animation:flick 6s steps(1) infinite}
 @keyframes flick{0%,70%{opacity:1}71%,85%{opacity:.15}86%{opacity:1}}
 .taxi{animation:taxi 9s linear infinite}
+.neon{animation:flick 4s steps(1) infinite}
 @keyframes taxi{from{transform:translateX(-60px)}to{transform:translateX(420px)}}
 .door{transition:transform .35s steps(5);transform-box:fill-box}
 #car.open .dl{transform:translateX(-100%)}#car.open .dr{transform:translateX(100%)}
@@ -114,6 +116,7 @@ form .row button{flex:1}
 <main>
  <div class="scene" id="scene" aria-label="The elevator">
   <svg id="world" viewBox="0 0 360 1500" aria-hidden="true"></svg>
+  <div class="clock" id="clock">☀️ 9:00 AM</div>
   <div class="counter" id="counter"><span id="fnum">52</span><i>▼</i></div>
   <div class="toast" id="toast"><b id="toastTxt"></b></div>
  </div>
@@ -183,66 +186,48 @@ const DOCKET=[
 gem:["John Rutledge",100,"1795 · a recess appointment the Senate rejected months later",["rutledge"]],
 rej:[["thurgood marshall","Wrong Marshall. Thurgood was never Chief."],["ruth bader ginsburg","Never Chief, though the Notorious RBG needs no title."],["oliver wendell holmes","Never Chief. Great mustache, though."]]},
 
-{q:"Name a Supreme Court case about the Fourth Amendment.",kind:"case",a:[
-["Terry v. Ohio",10,"1968 · stop-and-frisk on reasonable suspicion"],
-["Katz v. United States",10,"1967 · the \"reasonable expectation of privacy\" test"],
-["Mapp v. Ohio",10,"1961 · the exclusionary rule reaches the states"],
-["Riley v. California",25,"2014 · get a warrant before searching a phone"],
-["Carpenter v. United States",25,"2018 · historical cell-site records need a warrant"],
-["United States v. Jones",25,"2012 · a GPS tracker on a car is a search"],
-["Weeks v. United States",25,"1914 · the exclusionary rule is born (federal)"],
-["Chimel v. California",25,"1969 · search incident to arrest: arm's reach"],
-["Wong Sun v. United States",25,"1963 · fruit of the poisonous tree"],
-["Tennessee v. Garner",25,"1985 · deadly force against a fleeing suspect"],
-["Kyllo v. United States",50,"2001 · thermal-imaging a home is a search"],
-["Illinois v. Gates",50,"1983 · totality-of-the-circumstances probable cause"],
-["United States v. Leon",50,"1984 · the good-faith exception"],
-["Arizona v. Gant",50,"2009 · car searches incident to arrest, narrowed"],
-["Schneckloth v. Bustamonte",50,"1973 · consent needn't be knowing to be voluntary"],
-["Payton v. New York",50,"1980 · an arrest warrant to enter a home"],
-["Whren v. United States",50,"1996 · pretextual traffic stops are fine"],
-["New Jersey v. T.L.O.",50,"1985 · school searches: just be reasonable",["tlo"]],
-["Carroll v. United States",50,"1925 · the automobile exception"],
-["Olmstead v. United States",50,"1928 · wiretaps aren't searches (Brandeis dissents)"],
-["Schmerber v. California",50,"1966 · blood draw from a drunk-driving suspect"],
-["Wolf v. Colorado",50,"1949 · the Amendment binds states, exclusion doesn't (yet)"],
-["Delaware v. Prouse",50,"1979 · no random license checks"],
-["Smith v. Maryland",50,"1979 · pen registers and the third-party doctrine"],
-["California v. Greenwood",50,"1988 · no privacy in curbside trash"],
-["Coolidge v. New Hampshire",50,"1971 · plain view and the neutral magistrate"],
-["Florida v. Jardines",75,"2013 · a drug dog on the front porch"],
-["Florida v. Bostick",75,"1991 · police sweeps of buses"],
-["Illinois v. Wardlow",75,"2000 · flight in a high-crime area"],
-["Atwater v. City of Lago Vista",75,"2001 · custodial arrest for a seatbelt violation"],
-["Hudson v. Michigan",75,"2006 · knock-and-announce violations don't trigger exclusion"],
-["Herring v. United States",75,"2009 · a negligent database error, no exclusion"],
-["Utah v. Strieff",75,"2016 · an outstanding warrant attenuates a bad stop"],
-["Rodriguez v. United States",75,"2015 · you can't prolong a stop for a dog sniff"],
-["Heien v. North Carolina",75,"2014 · a reasonable mistake of law"],
-["Maryland v. King",75,"2013 · DNA swabs at arrest"],
-["Missouri v. McNeely",75,"2013 · no automatic exigency for blood draws"],
-["Birchfield v. North Dakota",75,"2016 · breath test yes, blood test no, without a warrant"],
-["Brigham City v. Stuart",75,"2006 · emergency-aid entry",["brigham city"]],
-["Kentucky v. King",75,"2011 · police-created exigency"],
-["Minnesota v. Carter",75,"1998 · short-term business guests lack standing"],
-["Rakas v. Illinois",75,"1978 · car passengers and \"standing\""],
-["Byrd v. United States",75,"2018 · the unauthorized rental-car driver"],
-["Collins v. Virginia",75,"2018 · the motorcycle under the carport"],
-["Navarette v. California",75,"2014 · an anonymous 911 tip"],
-["Michigan v. Sitz",75,"1990 · sobriety checkpoints"],
-["Vernonia School District 47J v. Acton",75,"1995 · drug-testing student athletes",["vernonia","vernonia v acton"]],
-["Safford Unified School District v. Redding",75,"2009 · strip search of a 13-year-old",["safford","safford v redding","redding"]],
-["United States v. Miller",75,"1976 · bank records and the third-party doctrine"],
-["Bond v. United States",75,"2000 · squeezing a bus passenger's bag"],
-["Torres v. Madrid",75,"2021 · shooting someone is a seizure"],
-["Caniglia v. Strom",75,"2021 · no \"community caretaking\" home entry"],
-["Lange v. California",75,"2021 · hot pursuit of a misdemeanor suspect"],
-["Silverman v. United States",75,"1961 · the spike mike"],
-["Camara v. Municipal Court",90,"1967 · housing inspections need warrants"],
-["Ker v. California",90,"1963 · state searches meet federal standards"],
-["Ex parte Jackson",90,"1878 · sealed mail is protected",["jackson"]]],
-gem:["Boyd v. United States",100,"1886 · private papers, and the Court's first great Fourth Amendment case"],
-rej:[["miranda v arizona","That's the Fifth (and Sixth). Wrong amendment, counselor."],["miranda","That's the Fifth. Wrong amendment, counselor."],["gideon v wainwright","That's the Sixth Amendment."]]},
+{q:"Name a fictional lawyer from a movie, TV show or book.",kind:"person",a:[
+["Atticus Finch",10,"To Kill a Mockingbird",["atticus","finch"]],
+["Elle Woods",10,"Legally Blonde",["elle"]],
+["Saul Goodman",10,"Breaking Bad · Better Call Saul",["saul","jimmy mcgill","better call saul","goodman"]],
+["Vinny Gambini",10,"My Cousin Vinny",["vinny","vincent gambini","gambini","my cousin vinny"]],
+["Perry Mason",25,"The novels, then the TV show",["mason","perry"]],
+["Ben Matlock",25,"Matlock",["matlock"]],
+["Harvey Specter",25,"Suits",["specter","harvey"]],
+["Ally McBeal",25,"Ally McBeal",["mcbeal"]],
+["Daniel Kaffee",25,"A Few Good Men · \"You can't handle the truth!\" is said TO him",["kaffee","lt kaffee","lieutenant kaffee"]],
+["Matt Murdock",25,"Daredevil · blind lawyer by day",["daredevil","murdock"]],
+["Annalise Keating",25,"How to Get Away with Murder",["annalise","keating"]],
+["Jack McCoy",25,"Law & Order",["mccoy"]],
+["Kim Wexler",50,"Better Call Saul",["wexler"]],
+["Mitch McDeere",50,"The Firm",["mcdeere"]],
+["Jake Brigance",50,"A Time to Kill",["brigance"]],
+["Mickey Haller",50,"The Lincoln Lawyer",["haller","lincoln lawyer","the lincoln lawyer"]],
+["Alicia Florrick",50,"The Good Wife",["florrick"]],
+["Denny Crane",50,"Boston Legal · \"Denny Crane.\"",["denny"]],
+["Alan Shore",50,"The Practice · Boston Legal",["shore"]],
+["Billy Flynn",50,"Chicago · razzle dazzle 'em",["flynn"]],
+["Jennifer Walters",50,"She-Hulk: Attorney at Law",["she hulk","she-hulk","shehulk"]],
+["Harvey Dent",75,"Gotham's district attorney, before Two-Face",["dent","two face","two-face"]],
+["Lionel Hutz",75,"The Simpsons · also a babysitter",["hutz"]],
+["Jackie Chiles",75,"Seinfeld · \"It's outrageous, egregious, preposterous!\"",["chiles"]],
+["Frank Galvin",75,"The Verdict (1982)",["galvin"]],
+["Joe Miller",75,"Philadelphia (1993)",["miller"]],
+["Arthur Kirkland",75,"...And Justice for All (1979)",["kirkland"]],
+["Phoenix Wright",75,"Ace Attorney · OBJECTION!",["phoenix"]],
+["Tom Hagen",75,"The Godfather · the family's consigliere",["hagen"]],
+["Portia",75,"The Merchant of Venice · disguised as a lawyer",[]],
+["Horace Rumpole",75,"Rumpole of the Bailey",["rumpole"]],
+["Marshall Eriksen",75,"How I Met Your Mother",["eriksen","marshall"]],
+["Barry Zuckerkorn",90,"Arrested Development",["zuckerkorn"]],
+["Bob Loblaw",90,"Arrested Development · the Bob Loblaw Law Blog",["loblaw"]],
+["Maurice Levy",90,"The Wire",["levy"]],
+["Paul Biegler",90,"Anatomy of a Murder (1959)",["biegler"]],
+["Mr. Jaggers",90,"Great Expectations",["jaggers"]],
+["Mr. Tulkinghorn",90,"Bleak House",["tulkinghorn"]],
+["Sydney Carton",90,"A Tale of Two Cities · a barrister",["carton"]]],
+gem:["Fred Gailey",100,"Miracle on 34th Street (1947) · proved in court that Kris Kringle is Santa Claus",["gailey"]],
+rej:[["erin brockovich","Not a lawyer. Famously."],["clarence darrow","Real lawyer. We asked for fictional."],["johnnie cochran","Real lawyer. If it doesn't fit, you must resubmit."],["judge judy","Real, and a judge."],["ruth bader ginsburg","Real, and a Justice."]]},
 
 {q:"Name a Latin phrase lawyers still use.",kind:"phrase",a:[
 ["Habeas corpus",10,"\"You should have the body\""],
@@ -282,52 +267,84 @@ rej:[["miranda v arizona","That's the Fifth (and Sixth). Wrong amendment, counse
 gem:["Ipse dixit",100,"\"He himself said it\": the judicial eye-roll at an unsupported assertion"],
 rej:[["voir dire","Objection: that's Law French, not Latin. Sustained, regretfully."],["oyez","Law French again. Close, though."],["carpe diem","Latin, yes. Law, no."],["e pluribus unum","Latin, yes. Law, no."]]},
 
-{q:"Name an exception to the hearsay rule.",kind:"rule",a:[
-["Excited utterance",10,"FRE 803(2)",["excited utterances"]],
-["Dying declaration",10,"FRE 804(b)(2)",["dying declarations","statement under belief of imminent death"]],
-["Present sense impression",10,"FRE 803(1)"],
-["Business records",25,"FRE 803(6)",["business record","records of a regularly conducted activity"]],
-["Statement against interest",25,"FRE 804(b)(3)",["declaration against interest","against interest","statement against penal interest","declaration against penal interest"]],
-["Then-existing state of mind",25,"FRE 803(3)",["state of mind","then existing mental emotional or physical condition","then existing mental condition"]],
-["Opposing party's statement",25,"Strictly, not hearsay at all: FRE 801(d)(2). We'll allow it.",["admission","party admission","admission by party opponent","admission of a party opponent","statement of an opposing party","opposing party statement","admissions"]],
-["Statement for medical diagnosis or treatment",50,"FRE 803(4)",["medical diagnosis","medical treatment","medical diagnosis or treatment","statements for medical diagnosis"]],
-["Public records",50,"FRE 803(8)",["public record","public records and reports","official records"]],
-["Former testimony",50,"FRE 804(b)(1)",["prior testimony"]],
-["Recorded recollection",50,"FRE 803(5)",["past recollection recorded","recorded recollections"]],
-["Prior inconsistent statement",50,"Not hearsay if under oath: FRE 801(d)(1)(A)",["prior inconsistent statements"]],
-["Learned treatise",75,"FRE 803(18)",["learned treatises"]],
-["Residual exception",75,"FRE 807",["catch all","catchall","catch all exception","residual hearsay"]],
-["Forfeiture by wrongdoing",75,"FRE 804(b)(6)"],
-["Judgment of a previous conviction",75,"FRE 803(22)",["prior conviction","judgment of previous conviction"]],
-["Absence of a public record",90,"FRE 803(10)"],
-["Public records of vital statistics",90,"FRE 803(9)",["vital statistics"]],
-["Statement of personal or family history",90,"FRE 804(b)(4)",["personal or family history","pedigree"]],
-["Market reports and commercial publications",90,"FRE 803(17)",["market reports","commercial publications"]],
-["Records of religious organizations",90,"FRE 803(11)",["religious records"]],
-["Family records",90,"FRE 803(13)"],
-["Reputation concerning boundaries or general history",90,"FRE 803(20)",["reputation concerning boundaries"]],
-["Reputation concerning character",90,"FRE 803(21)"],
-["Statements in documents that affect an interest in property",90,"FRE 803(15)"],
-["Records of documents that affect an interest in property",90,"FRE 803(14)"],
-["Marriage, baptismal, and similar certificates",90,"FRE 803(12)",["marriage certificate","baptismal certificate","marriage certificates"]]],
-gem:["Statements in ancient documents",100,"FRE 803(16) · since 2017, only documents prepared before January 1, 1998",["ancient documents","ancient document","ancient documents rule","ancient documents exception"]],
-rej:[["relevance","That's an objection, not an exception."]]},
+{q:"Name an affirmative defense.",kind:"defense",a:[
+["Self-defense",10,"Justified force against an imminent threat",["self defense","self defence"]],
+["Statute of limitations",10,"Too late · FRCP 8(c)",["limitations","sol"]],
+["Insanity",10,"Not guilty by reason of",["insanity defense","not guilty by reason of insanity","ngri"]],
+["Duress",25,"A threat made you do it · FRCP 8(c)"],
+["Necessity",25,"The lesser evil"],
+["Entrapment",25,"The government's idea, not yours"],
+["Consent",25,"They agreed to it"],
+["Defense of others",25,"Self-defense, on someone else's behalf",["defense of another","defense of third persons","defense of a third person"]],
+["Contributory negligence",50,"The plaintiff was careless too · FRCP 8(c)"],
+["Assumption of risk",50,"You knew what you were getting into · FRCP 8(c)",["assumption of the risk"]],
+["Comparative negligence",50,"Fault gets divided up",["comparative fault"]],
+["Statute of frauds",50,"Some contracts must be in writing · FRCP 8(c)"],
+["Res judicata",50,"Already decided · FRCP 8(c)",["claim preclusion"]],
+["Estoppel",50,"You can't take it back now · FRCP 8(c)",["equitable estoppel"]],
+["Waiver",50,"You gave up the right · FRCP 8(c)"],
+["Fraud",50,"Raised as a defense to a contract · FRCP 8(c)"],
+["Defense of property",50,"Reasonable force to protect property"],
+["Mistake of fact",50,"An honest mistake that negates intent"],
+["Qualified immunity",50,"For government officials, unless the law was clearly established"],
+["Laches",75,"You waited too long, and it hurt them · FRCP 8(c)"],
+["Unclean hands",75,"He who seeks equity must do equity"],
+["Accord and satisfaction",75,"The debt was settled · FRCP 8(c)"],
+["Release",75,"They signed away the claim · FRCP 8(c)"],
+["Illegality",75,"The contract was for something illegal · FRCP 8(c)"],
+["Failure to mitigate damages",75,"They could have kept the losses down",["failure to mitigate","mitigation","mitigation of damages"]],
+["Impossibility",75,"Performance became impossible",["impracticability","impossibility of performance"]],
+["Infancy",75,"A minor's contracts are voidable",["minority","lack of capacity","incapacity"]],
+["Collateral estoppel",75,"This issue was already decided",["issue preclusion"]],
+["Unconscionability",75,"Too one-sided to enforce"],
+["Sovereign immunity",75,"You can't sue the king without permission"],
+["Diminished capacity",75,"Reduced mental capacity negates specific intent"],
+["Renunciation",75,"You abandoned the crime in time",["abandonment","withdrawal"]],
+["Extreme emotional disturbance",75,"Model Penal Code's mitigation for murder"],
+["Payment",90,"Already paid · FRCP 8(c)"],
+["License",90,"You had permission · FRCP 8(c)"],
+["Arbitration and award",90,"Already arbitrated · FRCP 8(c)"],
+["Failure of consideration",90,"The other side never delivered · FRCP 8(c)"],
+["Discharge in bankruptcy",90,"Dropped from FRCP 8(c)'s list in 2010, still a defense",["bankruptcy discharge"]],
+["Novation",90,"A new contract replaced the old one"]],
+gem:["Injury by fellow servant",100,"Still listed in FRCP 8(c)(1), a relic of the 19th-century fellow-servant rule",["fellow servant","fellow servant rule","fellow servant doctrine"]],
+rej:[["alibi","An alibi just says you didn't do it. Not an affirmative defense."],["innocence","That's a plea, not an affirmative defense."],["not guilty","That's a plea, not an affirmative defense."],["twinkie defense","A myth. The real argument was diminished capacity."],["affluenza","A headline, not a defense."],["ignorance of the law","Famously not a defense."]]},
 
-{q:"Name a federal court of appeals.",kind:"circuit",a:[
-["Ninth Circuit",10,"San Francisco · the biggest, with 29 judgeships",["ninth","9th","9","ca9"]],
-["D.C. Circuit",25,"Washington · the agency-law powerhouse",["dc","district of columbia","cadc"]],
-["Fifth Circuit",25,"New Orleans",["fifth","5th","5","ca5"]],
-["Second Circuit",25,"New York · Learned Hand's court",["second","2nd","2","ca2"]],
-["Fourth Circuit",50,"Richmond",["fourth","4th","4","ca4"]],
-["Seventh Circuit",50,"Chicago · home of Posner and Easterbrook",["seventh","7th","7","ca7"]],
-["Eleventh Circuit",50,"Atlanta · split off from the Fifth in 1981",["eleventh","11th","11","ca11"]],
-["Third Circuit",75,"Philadelphia",["third","3rd","3","ca3"]],
-["Sixth Circuit",75,"Cincinnati",["sixth","6th","6","ca6"]],
-["First Circuit",75,"Boston · the smallest, with 6 judgeships",["first","1st","1","ca1"]],
-["Eighth Circuit",90,"St. Louis",["eighth","8th","8","ca8"]],
-["Tenth Circuit",90,"Denver",["tenth","10th","10","ca10"]]],
-gem:["Federal Circuit",100,"Washington · the only one defined by subject (patents, federal claims) instead of geography",["federal","fed","cafc"]],
-rej:[["twelfth","There is no Twelfth Circuit. Yet."],["12th","There is no Twelfth Circuit. Yet."],["supreme","Aim lower. Literally."]]},
+{q:"Name a famous trial in American history.",kind:"trial",a:[
+["The O.J. Simpson trial",10,"1995 · \"If it doesn't fit, you must acquit\"",["oj","oj simpson","o j simpson","people v simpson","simpson"]],
+["The Scopes Monkey Trial",10,"1925 · teaching evolution in Tennessee",["scopes","scopes trial","monkey trial","tennessee v scopes"]],
+["The Salem witch trials",10,"1692",["salem","witch trials","salem witch trial"]],
+["The Chicago Seven trial",25,"1969–70 · protests at the 1968 Democratic convention",["chicago seven","chicago 7","chicago eight","chicago 8"]],
+["The Lizzie Borden trial",25,"1893 · forty whacks, and an acquittal",["lizzie borden","borden"]],
+["Sacco and Vanzetti",25,"1921",["sacco","vanzetti"]],
+["The Rosenberg trial",25,"1951 · atomic espionage",["rosenberg","rosenbergs","julius and ethel rosenberg"]],
+["Leopold and Loeb",25,"1924 · Clarence Darrow saves them from execution",["leopold","loeb"]],
+["The Menendez brothers trial",25,"1993–96",["menendez","menendez brothers"]],
+["The Casey Anthony trial",25,"2011",["casey anthony"]],
+["Depp v. Heard",25,"2022",["depp","johnny depp","depp vs heard"]],
+["The Derek Chauvin trial",25,"2021 · the murder of George Floyd",["chauvin","derek chauvin"]],
+["The Scottsboro Boys trials",50,"1931–37",["scottsboro","scottsboro boys"]],
+["The Lindbergh kidnapping trial",50,"1935 · Bruno Hauptmann",["lindbergh","hauptmann","lindbergh kidnapping"]],
+["The Amistad",50,"1839–41 · John Quincy Adams argues for the captives",["amistad","the amistad case"]],
+["The Ted Bundy trial",50,"1979",["bundy","ted bundy"]],
+["The Manson Family trial",50,"1970–71",["manson","charles manson"]],
+["The impeachment trial of Andrew Johnson",50,"1868 · acquitted by one vote",["andrew johnson","johnson impeachment"]],
+["The impeachment trial of Bill Clinton",50,"1999",["clinton impeachment","bill clinton"]],
+["The Rodney King trial",50,"1992 · the officers' acquittal sparked the LA riots",["rodney king"]],
+["The Alger Hiss trial",75,"1949–50 · perjury, the Pumpkin Papers",["hiss","alger hiss"]],
+["The Black Sox trial",75,"1921 · the 1919 World Series fix",["black sox","chicago black sox"]],
+["The Aaron Burr treason trial",75,"1807 · Chief Justice Marshall presiding",["burr","aaron burr"]],
+["The Boston Massacre trials",75,"1770 · John Adams defends the British soldiers",["boston massacre","captain preston","preston"]],
+["The trial of John Brown",75,"1859 · treason against Virginia",["john brown"]],
+["The Lincoln assassination conspirators' trial",75,"1865 · a military commission",["lincoln conspirators","lincoln assassination","mary surratt","surratt"]],
+["The trial of Susan B. Anthony",75,"1873 · for voting",["susan b anthony","united states v susan b anthony"]],
+["The McMartin preschool trial",75,"1987–90 · the longest, priciest criminal trial of its era",["mcmartin"]],
+["The John Peter Zenger trial",90,"1735 · a jury acquits a printer of libel; a free-press milestone",["zenger","peter zenger"]],
+["The Harry Thaw trial",90,"1907 · \"the trial of the century\" (the first one)",["thaw","harry thaw","stanford white"]],
+["The Triangle Shirtwaist trial",90,"1911 · the factory owners were acquitted",["triangle shirtwaist","triangle fire"]],
+["The Billy Mitchell court-martial",90,"1925",["billy mitchell"]]],
+gem:["The Ossian Sweet trials",100,"1925–26 · Clarence Darrow defends a Black doctor's family for defending their Detroit home",["ossian sweet","sweet trial","sweet"]],
+rej:[["nuremberg","Not an American trial."],["nuremberg trials","Not an American trial."],["brown v board of education","A landmark case, but no trial. Think courtroom."],["dred scott","A Supreme Court case, not a famous trial. Think courtroom."],["judge judy","Daytime TV doesn't count."],["the trial","That's Kafka."]]},
 
 {q:"Name an intentional tort.",kind:"thing",a:[
 ["Battery",10,"Harmful or offensive contact"],["Assault",10,"Apprehension of imminent contact"],
@@ -402,6 +419,8 @@ const STATES="alabama,alaska,arizona,arkansas,california,colorado,connecticut,de
 const norm=(s,kind)=>{
  let t=String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’'.]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim();
  t=(" "+t+" ").replace(/ united states /g," us ").replace(/ u s /g," us ").replace(/ (versus|vs) /g," v ").replace(/^ the /," ").trim();
+ if(kind==="person")t=t.replace(/\b(mr|mrs|ms|lt|lieutenant|chief justice|justice|esq|esquire|attorney)\b/g," ").replace(/\s+/g," ").trim();
+ if(kind==="trial")t=t.replace(/\b(the|trials?|case)\b/g," ").replace(/\s+/g," ").trim().replace(/^of /,"");
  if(kind==="circuit")t=t.replace(/\b(us|united|states|court|courts|of|appeals|for|the|circuit|cir)\b/g," ").replace(/\s+/g," ").trim();
  return t;
 };
@@ -455,11 +474,13 @@ const floorBottom=n=>G-(n-1)*FH;
 const STOP_Y=[floorBottom(52),floorBottom(41),floorBottom(30),floorBottom(19),floorBottom(8),G+205];
 function buildWorld(){
  let s=`<defs>
- <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa3e0"/><stop offset=".75" stop-color="#b9e4fb"/><stop offset="1" stop-color="#f6e3b0"/></linearGradient>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk0" offset="0" stop-color="#4fa3e0"/><stop id="sk1" offset=".75" stop-color="#b9e4fb"/><stop id="sk2" offset="1" stop-color="#f6e3b0"/></linearGradient>
  <pattern id="win" width="22" height="${FH}" patternUnits="userSpaceOnUse" x="88" y="${TOP}"><rect x="3" y="3" width="16" height="${FH-6}" fill="#29425f"/><rect x="3" y="3" width="5" height="${FH-6}" fill="#3b5d82"/></pattern>
  <pattern id="dirt" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#5a3b22"/><rect x="2" y="3" width="3" height="2" fill="#6e4a2c"/><rect x="10" y="10" width="2" height="2" fill="#4a2f1b"/></pattern>
+ <radialGradient id="glow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
  </defs>
- <rect width="360" height="${G}" fill="url(#sky)"/>`;
+ <rect width="360" height="${G}" fill="url(#sky)"/>
+ <g id="sun"><circle r="26" fill="url(#glow)"/><circle id="sunDisk" r="13" fill="#ffe680"/></g>`;
  // clouds
  [[60,30,38],[300,24,52],[520,16,30],[900,30,44],[700,20,26]].forEach(([y,w,dur],k)=>{
   s+=`<g class="cloud" style="animation-duration:${dur}s;animation-delay:-${k*7}s"><g transform="translate(0 ${y})" fill="#fff" opacity=".92"><rect x="0" y="8" width="${w*2}" height="10"/><rect x="${w*.4}" y="0" width="${w}" height="10"/><rect x="${w*1.2}" y="4" width="${w*.6}" height="6"/></g></g>`;
@@ -473,9 +494,6 @@ function buildWorld(){
  <rect x="84" y="${TOP}" width="192" height="${G-TOP}" fill="#5d6b80"/>
  <rect x="88" y="${TOP}" width="176" height="${G-TOP}" fill="url(#win)"/>
  <rect x="84" y="${TOP}" width="6" height="${G-TOP}" fill="#4a5668"/>`;
- // lit windows (seeded)
- let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
- for(let f=1;f<=NF;f++){for(let c=0;c<8;c++){if(rnd()<.18){const y=G-f*FH+3;s+=`<rect x="${88+c*22+3}" y="${y}" width="16" height="${FH-6}" fill="#ffe08a"${rnd()<.25?' class="flick" style="animation-delay:-'+(rnd()*6).toFixed(1)+'s"':''}/>`}}}
  // elevator shaft (glass, outside the tower)
  s+=`<rect x="${SX-2}" y="${TOP-30}" width="${SW+6}" height="${G+212-TOP+30}" fill="#9fd3ec" opacity=".35"/>
  <rect x="${SX-2}" y="${TOP-30}" width="2" height="${G+212-TOP+30}" fill="#3c4655"/><rect x="${SX+SW+2}" y="${TOP-30}" width="2" height="${G+212-TOP+30}" fill="#3c4655"/>`;
@@ -487,10 +505,28 @@ function buildWorld(){
  <rect x="150" y="${G-30}" width="60" height="24" fill="#2b2f36"/><rect x="156" y="${G-26}" width="22" height="20" fill="#9fd3ec"/><rect x="182" y="${G-26}" width="22" height="20" fill="#9fd3ec"/>
  <rect x="20" y="${G-30}" width="10" height="24" fill="#6b4a2e"/><rect x="10" y="${G-48}" width="30" height="22" fill="#3f8f4f"/>
  <rect x="316" y="${G-30}" width="10" height="24" fill="#6b4a2e"/><rect x="306" y="${G-48}" width="30" height="22" fill="#3f8f4f"/>`;
+ // street lamps (posts) + diner
+ s+=`${[104,244].map(x=>`<rect x="${x}" y="${G-44}" width="3" height="40" fill="#2b2f36"/><rect x="${x-4}" y="${G-48}" width="11" height="5" fill="#2b2f36"/>`).join("")}`;
  // basement levels
  s+=`<rect x="60" y="${G+24}" width="${SX-60+SW+8}" height="190" fill="#3a2a1c"/>
  <rect x="70" y="${G+70}" width="200" height="4" fill="#7c8a93"/><rect x="70" y="${G+132}" width="200" height="4" fill="#7c8a93"/>
  <text x="70" y="${G+62}" font-family="Press Start 2P" font-size="8" fill="#c9a46a">B1</text><text x="70" y="${G+124}" font-family="Press Start 2P" font-size="8" fill="#c9a46a">B2</text>`;
+ // dusk: one dark veil over everything drawn so far; lights below stay bright
+ s+=`<rect id="dusk" width="360" height="1500" fill="#0a1030" opacity="0"/>`;
+ let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;const lights=[];
+ const win=(x,y,w,h,on,off)=>{lights.push([on,off]);return `<rect class="nl" x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffe08a" opacity="0"/>`};
+ for(let f=1;f<=NF;f++)for(let c=0;c<8;c++){const r=rnd(),y=G-f*FH+3,x=88+c*22+3;
+  if(r<.16)s+=win(x,y,16,FH-6,0,rnd()<.25?30:22+rnd()*4);
+  else if(r<.5)s+=win(x,y,16,FH-6,17.5+rnd()*3.5,rnd()<.08?30:22.5+rnd()*3.5)}
+ [[0,90],[30,160],[300,130],[330,210]].forEach(([bx,h])=>{for(let yy=G-h+8;yy<G-14;yy+=12)for(let xx=bx+6;xx<bx+40;xx+=10)if(rnd()<.45)s+=win(xx,yy,5,6,17+rnd()*3,rnd()<.15?30:23+rnd()*4)});
+ window.__lights=lights;
+ let st="";for(let n=0;n<60;n++){const x=rnd()<.5?rnd()*80:310+rnd()*50,y=rnd()*(G-240);st+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${rnd()<.2?2:1}" height="${rnd()<.2?2:1}" fill="#fff"/>`}
+ for(let n=0;n<14;n++)st+=`<rect x="${(90+rnd()*180).toFixed(0)}" y="${(rnd()*(TOP-130)).toFixed(0)}" width="1" height="1" fill="#fff"/>`;
+ s+=`<g id="stars" opacity="0">${st}</g>
+ <g id="moon" opacity="0"><circle r="18" fill="#cfd8ff" opacity=".18"/><circle r="10" fill="#f3f0dc"/><circle cx="-3" cy="-2" r="2" fill="#d6d1b8"/><circle cx="3" cy="3" r="1.5" fill="#d6d1b8"/></g>
+ <g id="lamps" opacity="0">${[105,245].map(x=>`<circle cx="${x+1}" cy="${G-40}" r="26" fill="url(#glow)"/><rect x="${x-3}" y="${G-44}" width="9" height="3" fill="#fff4c2"/>`).join("")}
+  <g class="taxi"><rect x="34" y="${G+6}" width="22" height="6" fill="#fff4c2" opacity=".7"/></g>
+  <g class="neon"><rect x="312" y="${G-112}" width="36" height="16" fill="#1b0f1f" stroke="#ff4fa3" stroke-width="1.5"/><text x="330" y="${G-101}" text-anchor="middle" font-family="Press Start 2P" font-size="6" fill="#ff4fa3">24 HR</text></g></g>`;
  // stops: a lit room + a sign
  FLOORS.forEach((F,k)=>{
   const yb=STOP_Y[k],h=k===5?62:FH*2,y=yb-h,x=k===5?66:92,w=k===5?SX-72:SX-96;
@@ -521,8 +557,36 @@ function frame(){
  const cam=Math.max(0,Math.min(1500-vh,carY+CH/2-vh*.55));
  $("world").style.transform=`translateY(${-cam*s}px)`;
  $("car").setAttribute("transform",`translate(0 ${carY})`);
+ lighting(hourAt(carY),cam,vh);
  const b=carY+CH;
  $("fnum").textContent=b<=G+2?String(Math.max(1,Math.min(52,Math.round((G-b)/FH)+1))):"B"+Math.min(3,Math.max(1,Math.ceil((b-G)/68)));
+}
+/* ---------- the all-nighter: time of day follows the car ---------- */
+const HOURS=[9,12.5,15.5,18.25,22.5,27];
+function hourAt(y){const b=y+CH;if(b<=STOP_Y[0])return HOURS[0];for(let k=1;k<STOP_Y.length;k++)if(b<=STOP_Y[k])return HOURS[k-1]+(HOURS[k]-HOURS[k-1])*(b-STOP_Y[k-1])/(STOP_Y[k]-STOP_Y[k-1]);return HOURS[5]}
+const SKY=[[9,["#4fa3e0","#b9e4fb","#f6e3b0"]],[15.5,["#3f8ed8","#a9d6f3","#fbe3a8"]],[17.6,["#4a5aa0","#f0a070","#ffd27a"]],[18.6,["#2a2a66","#d8604c","#ffae4a"]],[19.8,["#141a44","#4a3570","#b85a5a"]],[21.5,["#060a1e","#0e1636","#1c2547"]],[27,["#04071a","#0a1230","#161f3d"]]];
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,f)=>"#"+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*f).toString(16).padStart(2,"0")).join("");
+const cl=x=>Math.max(0,Math.min(1,x));
+let lastBucket=-1;
+function lighting(h,cam,vh){
+ let k=0;while(k<SKY.length-2&&h>SKY[k+1][0])k++;
+ const [h0,c0]=SKY[k],[h1,c1]=SKY[k+1],f=cl((h-h0)/(h1-h0));
+ ["sk0","sk1","sk2"].forEach((id,i)=>$(id).setAttribute("stop-color",mix(c0[i],c1[i],f)));
+ $("dusk").setAttribute("opacity",(cl((h-17.5)/3.5)*.55).toFixed(3));
+ $("stars").setAttribute("opacity",cl((h-19.3)/1.5).toFixed(2));
+ $("lamps").setAttribute("opacity",cl((h-17.8)/1).toFixed(2));
+ const sf=cl((h-9)/9.6);
+ $("sun").setAttribute("transform",`translate(318 ${(cam+66+sf*vh).toFixed(1)})`);
+ $("sun").setAttribute("opacity",h<18.9?1:0);
+ $("sunDisk").setAttribute("fill",mix("#ffe680","#ff6a3d",cl((h-15)/3.5)));
+ const mf=cl((h-19.5)/4);
+ $("moon").setAttribute("transform",`translate(30 ${Math.min(G-240,cam+vh*.75-mf*(vh*.75-34)).toFixed(1)})`);
+ $("moon").setAttribute("opacity",cl((h-19.5)/1).toFixed(2));
+ const bucket=Math.round(h*12);
+ if(bucket!==lastBucket){lastBucket=bucket;const L=window.__lights||[];document.querySelectorAll(".nl").forEach((el,j)=>{const [on,off]=L[j];el.setAttribute("opacity",h>=on&&h<off?1:0)})}
+ const m=Math.round(((h%24)*60)),hh=Math.floor(m/60)%24,mm=m%60;
+ const icon=h<17?"☀️":h<19.3?"🌇":h<24.5?"🌙":"☕";
+ $("clock").textContent=`${icon} ${(hh%12)||12}:${String(mm).padStart(2,"0")} ${hh<12?"AM":"PM"}`;
 }
 function guyFor(y){let k=0;STOP_Y.forEach((sy,j)=>{if(y+CH>=sy-1)k=j});return FLOORS[k].v}
 function light(k){document.querySelectorAll(".stop").forEach((el,j)=>el.classList.toggle("lit",j===k))}
@@ -563,6 +627,8 @@ const DING=[[1047,.16],[784,.3]],BIG=[[523,.1],[659,.1],[784,.1],[1047,.35]],BUZ
 function linkFor(P,A){
  if(!A)return null;
  if(P.kind==="case")return["Read the opinion →","https://www.courtlistener.com/?type=o&q="+encodeURIComponent('caseName:("'+A.name.replace(/"/g,"")+'")')+"&order_by=citeCount+desc"];
+ if(P.kind==="defense"&&/FRCP 8\(c\)/.test(A.note))return["Read FRCP 8(c) →","https://www.law.cornell.edu/rules/frcp/rule_8"];
+ if(P.kind==="trial")return["Read about it →","https://en.wikipedia.org/wiki/Special:Search?search="+encodeURIComponent(A.name.replace(/^The /,""))];
  if(P.kind==="rule"){const m=A.note.match(/FRE (80[0-9])/);if(m)return["Read FRE "+m[1]+" →","https://www.law.cornell.edu/rules/fre/rule_"+m[1]]}
  return null;
 }
@@ -628,7 +694,7 @@ async function submit(pass,timeout){
  if(F){v.className="v ok";v.textContent=`✓ +${r.pts} · FLOOR ${F.num} · ${F.name.toUpperCase()}`}
  else{v.className="v no";v.textContent=pass?"PASSED":"TIME'S UP"}
  $("rans").textContent=r.A?r.A.name:"";$("rans").classList.toggle("hide",!r.A);
- $("rnote").textContent=r.A?r.A.note+(r.fuzzy?" (spelling fixed)":"")+(r.ai?" (Not on our list; checked by AI.)":""):"";
+ $("rnote").textContent=r.A?r.A.note+(r.fuzzy?" (spelling fixed)":""):"";
  $("rlink").innerHTML="";addLink($("rlink"),linkFor(P,r.A));
  $("next").textContent=i===6?"SEE YOUR RANK ▼":"NEXT ▼";$("next").classList.remove("hide");
  $("meter").classList.add("hide");$("res").classList.add("hide");
@@ -676,7 +742,7 @@ $("go").addEventListener("click",()=>{i=0;results=[];beep([[30,.01]]);ask()});
 $("again").addEventListener("click",async()=>{i=0;results=[];show("start");scrollTo({top:0});await ride(0,true);light(-1);toast("")});
 $("form").addEventListener("submit",e=>{e.preventDefault();submit(false)});
 $("skip").addEventListener("click",()=>submit(true));
-$("next").addEventListener("click",()=>{if(i===6)finish();else{i++;ask()}});
+$("next").addEventListener("click",()=>{if(results.length<=i)return;if(i===6)finish();else{i++;ask()}});
 $("copy").addEventListener("click",()=>copyIt());
 $("shareBtn").addEventListener("click",async()=>{
  if(navigator.share){try{await navigator.share({text:shareText()});return}catch(e){if(e&&e.name==="AbortError")return}}
