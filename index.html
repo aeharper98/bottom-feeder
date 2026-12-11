@@ -125,7 +125,7 @@ form .row button{flex:1}
   <div class="top"><span id="qn"></span><span id="run"></span></div>
   <p class="prompt" id="prompt"></p>
   <form id="form" autocomplete="off">
-   <input id="inp" aria-label="Your answer" placeholder="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+   <input id="inp" aria-label="Your answer" placeholder="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80">
    <div class="row"><button type="submit" id="sub">SUBMIT</button><button type="button" class="alt" id="skip">PASS</button></div>
   </form>
   <div class="bar" id="meter"><i id="bar"></i></div>
@@ -377,6 +377,9 @@ rej:[["roe v wade","Roe was the one overruled, not the overruler."],["plessy v f
 
 
 const LINK="https://aeharper98.github.io/bottom-feeder/";
+/* AI checker for answers not on the list (see checker/). Empty = list only. */
+const CHECK_URL="";
+const AI_PTS=75;
 const SQ=p=>p>=100?"🟪":p>=90?"🟥":p>=75?"🟧":p>=50?"🟨":p>=25?"🟩":p>0?"🟦":"⬜";
 const FLOORS=[
  {f:"6",min:0,name:"Pro Se",line:"Bold of you to represent yourself.",v:{c:"#8b96a3",t:"c",b:"#c8a26b",h:"#6b4a2e"}},
@@ -484,15 +487,31 @@ function ask(){
  clearInterval(tick);
  if(!bench){t0=Date.now();tick=setInterval(()=>{const left=Math.max(0,LIMIT-(Date.now()-t0));$("bar").style.width=(left/LIMIT*100)+"%";if(!left)submit(false)},100)}
 }
-function submit(pass){
+async function aiCheck(qi,raw){
+ if(!CHECK_URL)return null;
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+ try{const res=await fetch(CHECK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({d:1,q:qi,a:raw.slice(0,80)}),signal:ctl.signal});
+  if(!res.ok)return null;return await res.json()}catch(e){return null}finally{clearTimeout(to)}
+}
+async function submit(pass){
  if(locked)return;locked=true;clearInterval(tick);
- const P=DOCKET[i],raw=pass?"":$("inp").value,r=judge(P,raw);r.raw=raw;r.pass=pass;results.push(r);
+ const P=DOCKET[i],raw=pass?"":$("inp").value;let r=judge(P,raw);
  $("inp").disabled=true;$("sub").disabled=true;$("skip").disabled=true;$("inp").blur();
+ if(r.miss&&CHECK_URL){
+  $("sub").textContent="CHECKING…";
+  const v=await aiCheck(i,raw.trim());
+  $("sub").textContent="SUBMIT";
+  if(v&&v.correct&&v.canonical){
+   const again=judge(P,v.canonical);
+   r=again.A?again:{pts:AI_PTS,A:{name:v.canonical,note:v.note},ai:true};
+  }else if(v&&v.note)r.msg=v.note;
+ }
+ r.raw=raw;r.pass=pass;results.push(r);
  const v=$("rv");
  if(r.pts){v.className="v ok";v.textContent=`✓ +${hrs(r.pts)} HRS`}
- else{v.className="v no";v.textContent=r.blank?(pass?"PASSED":"TIME'S UP"):"✗ NOT ON THE LIST"}
+ else{v.className="v no";v.textContent=r.blank?(pass?"PASSED":"TIME'S UP"):"✗ NOT ACCEPTED"}
  $("rans").textContent=r.A?r.A.name:r.blank?"":`“${raw.trim()}”`;$("rans").classList.toggle("hide",!$("rans").textContent);
- $("rnote").textContent=r.A?r.A.note+(r.fuzzy?" (spelling fixed)":""):r.msg||"";
+ $("rnote").textContent=r.A?r.A.note+(r.fuzzy?" (spelling fixed)":"")+(r.ai?" (Not on our list; checked by AI.)":""):r.msg||"";
  $("rlink").innerHTML="";addLink($("rlink"),linkFor(P,r.A));
  $("next").textContent=i===6?"SEE RESULT ▼":"NEXT ▼";
  $("run").textContent=`${hrs(total())} HRS`;
