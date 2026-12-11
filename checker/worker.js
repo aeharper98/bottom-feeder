@@ -43,6 +43,7 @@ const HINTS = {
 
 const ALLOWED_ORIGINS = [
   "https://aeharper98.github.io",
+  "https://parkpod.app",
   "http://localhost:8767",
 ];
 
