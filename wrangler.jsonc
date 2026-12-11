@@ -4,6 +4,7 @@
   "name": "bottom-feeder",
   "main": "checker/worker.js",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true
+  "workers_dev": true,
+  "keep_vars": true
   // ANTHROPIC_API_KEY is a secret set in the Cloudflare dashboard; deploys keep it.
 }
