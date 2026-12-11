@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bottom Feeder</title>
+<meta name="description" content="A daily legal trivia game. Name the rarest right answer. The lower you go, the more successful you get.">
+<meta property="og:title" content="Bottom Feeder">
+<meta property="og:description" content="Seven law questions. Obvious answers keep you upstairs. Obscure right answers send you down to the basement.">
+<meta name="theme-color" content="#24130b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#4a2a1a;--wood2:#3c2114;--pad:#f7e9a6;--rule:#cdbf7d;--ink:#1d2747;--mut:#5b5f73;--brass:#d9a441;--brass2:#a8772a;--burg:#8c2f39;--green:#2f6b3f;--red:#b3262f;--px:"Press Start 2P",ui-monospace,monospace;--ty:"Courier Prime","Courier New",monospace;--carH:56px;--carL:4px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:17px/1.45 var(--ty);background:repeating-linear-gradient(90deg,var(--wood) 0 46px,var(--wood2) 46px 50px);min-height:100vh;min-height:100dvh}
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:#24130b;color:var(--brass);border-bottom:4px solid var(--brass2)}
+header h1{font:15px/1.3 var(--px);margin:0;letter-spacing:.03em}
+#snd{margin-left:auto;font:9px var(--px);background:transparent;color:var(--brass);border:2px solid var(--brass2);min-height:40px;min-width:44px;padding:0 10px;cursor:pointer;box-shadow:none}
+main{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;max-width:900px;margin:0 auto;padding:14px max(12px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+
+/* elevator shaft */
+.shaft{position:sticky;top:12px;align-self:start;height:min(456px,calc(100dvh - 110px));min-height:330px;background:linear-gradient(180deg,#e7bb5d,#c18b33);border:3px solid #7a521c;box-shadow:inset 0 0 0 2px #f3d38a,4px 4px 0 rgba(0,0,0,.35);padding:6px}
+.track{position:relative;height:100%;background:#1b120a;display:flex;flex-direction:column}
+.fl{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:8px;border-bottom:2px dashed #4a3418;padding:0 4px}
+.fl:last-child{border-bottom:0;background:repeating-linear-gradient(45deg,#2a1a0d 0 6px,#1b120a 6px 12px)}
+.fl b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#3a2a14;border:2px solid #7a521c;font:8px var(--px);color:#c9a46a}
+.fl.on b{background:#ffb23e;border-color:#ffe3a0;color:#3a1d00;box-shadow:0 0 8px 2px #ffcf6e}
+.fl span{display:none;font:8px/1.4 var(--px);color:#c9a46a;margin-left:calc(var(--carH) + 6px)}
+.fl.on span{color:#ffcf6e}
+.cable{position:absolute;left:calc(var(--carL) + (var(--carH) - 10px) / 2 - 1px);width:2px;top:0;background:#8a7a60;height:var(--top);transition:height .9s ease-in-out}
+.car{position:absolute;left:var(--carL);top:var(--top);width:calc(var(--carH) - 10px);height:var(--carH);background:linear-gradient(90deg,#8d9aa3,#c9d2d8 50%,#8d9aa3);border:2px solid #d9a441;overflow:hidden;display:flex;justify-content:center;align-items:flex-end;transition:top .9s ease-in-out}
+.car svg{width:84%;height:auto;image-rendering:pixelated;display:block}
+.doors{position:absolute;inset:0;display:flex;pointer-events:none}
+.doors i{flex:1;background:repeating-linear-gradient(90deg,#9aa6ae 0 4px,#b8c2c9 4px 8px);transition:transform .3s steps(5)}
+.doors i:first-child{border-right:1px solid #6c777e}
+.car.open .doors i:first-child{transform:translateX(-100%)}.car.open .doors i:last-child{transform:translateX(100%)}
+.car.shake{animation:shake .4s}
+@keyframes shake{0%,100%{translate:0}25%{translate:-3px}75%{translate:3px}}
+.track{--top:calc(var(--f,0) * 100% / 6 + (100% / 6 - var(--carH)) / 2)}
+
+/* legal pad */
+.pad{background:var(--pad);background-image:repeating-linear-gradient(180deg,transparent 0 31px,var(--rule) 31px 32px);border-top:16px solid var(--burg);box-shadow:4px 4px 0 rgba(0,0,0,.35);padding:18px 16px 22px;min-height:330px}
+h2{font:13px/1.6 var(--px);margin:0 0 14px;color:var(--burg)}
+p{margin:0 0 12px}
+.mut{color:var(--mut)}.small{font-size:15px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:11px/1.4 var(--px);min-height:48px;padding:0 16px;border:3px solid #1b1b1b;background:var(--brass);color:#1b1b1b;cursor:pointer;box-shadow:3px 3px 0 #1b1b1b;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1b1b1b}
+button.alt{background:#fff8d6}
+button.go{background:var(--green);color:#fff}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px dashed var(--burg);outline-offset:3px}
+label.toggle{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:16px}
+label.toggle input{width:22px;height:22px;accent-color:var(--burg)}
+.top{display:flex;justify-content:space-between;gap:10px;font:9px/1.6 var(--px);color:var(--burg);margin-bottom:12px}
+.prompt{font:700 22px/1.3 var(--ty);margin:0 0 16px;text-wrap:balance}
+form input{width:100%;font:18px var(--ty);min-height:52px;padding:0 12px;border:3px solid #1b1b1b;border-radius:0;background:#fffdf0;color:var(--ink);-webkit-appearance:none;margin-bottom:10px}
+form .row button{flex:1}
+.bar{height:12px;border:3px solid #1b1b1b;background:#fffdf0;margin-top:14px}
+.bar i{display:block;height:100%;width:100%;background:var(--burg)}
+.res{margin-top:16px;border-top:3px double var(--ink);padding-top:12px}
+.res .v{font:12px/1.5 var(--px);margin-bottom:6px}
+.res .v.ok{color:var(--green)}.res .v.no{color:var(--red)}
+.res .ans{font:700 20px/1.3 var(--ty);margin:0 0 4px}
+.res a,.list a{color:var(--burg);font-weight:700;display:inline-block;padding:6px 0}
+.res button{width:100%;margin-top:10px}
+.review{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.review svg{flex:none;width:72px;height:auto;image-rendering:pixelated;background:#fffdf0;border:3px solid #1b1b1b}
+.big{font:16px/1.4 var(--px);color:var(--burg)}
+#erank{font-size:11px}
+.share{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.5 var(--ty);background:#fffdf0;border:3px dashed var(--ink);padding:12px;margin:12px 0}
+.end-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.end-btns .go{grid-column:1/-1}
+.list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:12px}
+.list li{border-top:2px solid var(--rule);padding-top:10px}
+.list .q{font:8px/1.8 var(--px);color:var(--burg)}
+.hide{display:none!important}
+
+@media(min-width:620px){
+ :root{--carH:76px;--carL:38px}
+ main{grid-template-columns:230px minmax(0,1fr);gap:24px;padding-top:28px}
+ header h1{font-size:18px}
+ .shaft{height:540px;padding:8px}
+ .fl b{width:28px;height:28px;font-size:10px}
+ .fl span{display:block;margin-left:calc(var(--carH) - 4px)}
+ .fl{justify-content:flex-start}
+ .pad{padding:26px 30px 30px;min-height:540px}
+ h2{font-size:15px}.prompt{font-size:26px}
+ form .row button{flex:none}
+ .res button{width:auto}
+ .review svg{width:104px}
+ .big{font-size:24px}#erank{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.car,.cable,.doors i{transition:none}.car.shake{animation:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>BOTTOM FEEDER</h1>
+ <button id="snd" aria-pressed="true">♪ ON</button>
+</header>
+<main>
+ <aside class="shaft" aria-label="Elevator">
+  <div class="track" id="track">
+   <div id="floors" style="display:contents"></div>
+   <div class="cable"></div>
+   <div class="car open" id="car"><svg id="mini" viewBox="0 0 14 16" aria-hidden="true"></svg><div class="doors"><i></i><i></i></div></div>
+  </div>
+ </aside>
+
+ <section class="pad" id="start">
+  <h2>NAME THE RAREST RIGHT ANSWER.</h2>
+  <p>7 law questions, 25 seconds each.</p>
+  <p>Obvious answers keep you upstairs. Obscure <b>correct</b> answers send the elevator down. The lower you finish, the more successful the lawyer.</p>
+  <p class="mut">Wrong answers don't move you at all.</p>
+  <div class="row" style="margin-top:18px">
+   <button class="go" id="go">START ▼</button>
+   <label class="toggle"><input type="checkbox" id="bench"> No timer</label>
+  </div>
+ </section>
+
+ <section class="pad hide" id="play">
+  <div class="top"><span id="qn"></span><span id="run"></span></div>
+  <p class="prompt" id="prompt"></p>
+  <form id="form" autocomplete="off">
+   <input id="inp" aria-label="Your answer" placeholder="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+   <div class="row"><button type="submit" id="sub">SUBMIT</button><button type="button" class="alt" id="skip">PASS</button></div>
+  </form>
+  <div class="bar" id="meter"><i id="bar"></i></div>
+  <div class="res hide" id="res" role="status">
+   <div class="v" id="rv"></div>
+   <p class="ans" id="rans"></p>
+   <p class="mut" id="rnote" style="margin:0"></p>
+   <div id="rlink"></div>
+   <button id="next">NEXT ▼</button>
+  </div>
+ </section>
+
+ <section class="pad hide" id="end">
+  <div class="review"><svg id="hero" viewBox="0 0 14 16" aria-hidden="true"></svg><div><div class="big" id="ehrs"></div><h2 id="erank" style="margin:6px 0 0"></h2></div></div>
+  <p id="eline" class="mut" style="margin:0"></p>
+  <div class="share" id="share"></div>
+  <div class="end-btns">
+   <button class="go" id="copy">COPY RESULT</button>
+   <button id="shareBtn">SHARE</button>
+   <button class="alt" id="again">PLAY AGAIN</button>
+  </div>
+  <p class="small" id="copied" role="status" style="margin:10px 0 0;min-height:1.5em"></p>
+  <h2 style="margin-top:20px">YOUR ANSWERS</h2>
+  <ul class="list" id="list"></ul>
+ </section>
+</main>
+
+<script>
+{
+const DOCKET=[
+{q:"Name a Chief Justice of the United States.",kind:"person",a:[
+["John Roberts",10,"2005–present",["roberts"]],
+["John Marshall",10,"1801–1835 · Marbury v. Madison",["marshall"]],
+["Earl Warren",25,"1953–1969 · Brown, Gideon, Miranda",["warren"]],
+["William Rehnquist",25,"Chief 1986–2005, Associate from 1972",["rehnquist"]],
+["Warren Burger",50,"1969–1986",["burger"]],
+["William Howard Taft",50,"1921–1930 · the only President to also serve as Chief Justice",["taft","william taft"]],
+["John Jay",50,"1789–1795 · the first",["jay"]],
+["Roger Taney",50,"1836–1864 · Dred Scott",["taney","roger b taney"]],
+["Charles Evans Hughes",75,"1930–1941 · earlier an Associate Justice, 1910–1916",["hughes","charles hughes"]],
+["Salmon P. Chase",75,"1864–1873 · presided over Andrew Johnson's impeachment trial",["chase","salmon chase"]],
+["Harlan Fiske Stone",75,"1941–1946 · and author of the original Footnote Four",["stone","harlan stone"]],
+["Fred Vinson",75,"1946–1953",["vinson","frederick vinson"]],
+["Edward Douglass White",75,"1910–1921 · first sitting Associate Justice promoted to Chief",["white","edward white"]],
+["Melville Fuller",90,"1888–1910",["fuller"]],
+["Morrison Waite",90,"1874–1888",["waite"]],
+["Oliver Ellsworth",90,"1796–1800 · principal drafter of the Judiciary Act of 1789",["ellsworth"]]],
+gem:["John Rutledge",100,"1795 · a recess appointment the Senate rejected months later",["rutledge"]],
+rej:[["thurgood marshall","Wrong Marshall. Thurgood was never Chief."],["ruth bader ginsburg","Never Chief, though the Notorious RBG needs no title."],["oliver wendell holmes","Never Chief. Great mustache, though."]]},
+
+{q:"Name a Supreme Court case about the Fourth Amendment.",kind:"case",a:[
+["Terry v. Ohio",10,"1968 · stop-and-frisk on reasonable suspicion"],
+["Katz v. United States",10,"1967 · the \"reasonable expectation of privacy\" test"],
+["Mapp v. Ohio",10,"1961 · the exclusionary rule reaches the states"],
+["Riley v. California",25,"2014 · get a warrant before searching a phone"],
+["Carpenter v. United States",25,"2018 · historical cell-site records need a warrant"],
+["United States v. Jones",25,"2012 · a GPS tracker on a car is a search"],
+["Weeks v. United States",25,"1914 · the exclusionary rule is born (federal)"],
+["Chimel v. California",25,"1969 · search incident to arrest: arm's reach"],
+["Wong Sun v. United States",25,"1963 · fruit of the poisonous tree"],
+["Tennessee v. Garner",25,"1985 · deadly force against a fleeing suspect"],
+["Kyllo v. United States",50,"2001 · thermal-imaging a home is a search"],
+["Illinois v. Gates",50,"1983 · totality-of-the-circumstances probable cause"],
+["United States v. Leon",50,"1984 · the good-faith exception"],
+["Arizona v. Gant",50,"2009 · car searches incident to arrest, narrowed"],
+["Schneckloth v. Bustamonte",50,"1973 · consent needn't be knowing to be voluntary"],
+["Payton v. New York",50,"1980 · an arrest warrant to enter a home"],
+["Whren v. United States",50,"1996 · pretextual traffic stops are fine"],
+["New Jersey v. T.L.O.",50,"1985 · school searches: just be reasonable",["tlo"]],
+["Carroll v. United States",50,"1925 · the automobile exception"],
+["Olmstead v. United States",50,"1928 · wiretaps aren't searches (Brandeis dissents)"],
+["Schmerber v. California",50,"1966 · blood draw from a drunk-driving suspect"],
+["Wolf v. Colorado",50,"1949 · the Amendment binds states, exclusion doesn't (yet)"],
+["Delaware v. Prouse",50,"1979 · no random license checks"],
+["Smith v. Maryland",50,"1979 · pen registers and the third-party doctrine"],
+["California v. Greenwood",50,"1988 · no privacy in curbside trash"],
+["Coolidge v. New Hampshire",50,"1971 · plain view and the neutral magistrate"],
+["Florida v. Jardines",75,"2013 · a drug dog on the front porch"],
+["Florida v. Bostick",75,"1991 · police sweeps of buses"],
+["Illinois v. Wardlow",75,"2000 · flight in a high-crime area"],
+["Atwater v. City of Lago Vista",75,"2001 · custodial arrest for a seatbelt violation"],
+["Hudson v. Michigan",75,"2006 · knock-and-announce violations don't trigger exclusion"],
+["Herring v. United States",75,"2009 · a negligent database error, no exclusion"],
+["Utah v. Strieff",75,"2016 · an outstanding warrant attenuates a bad stop"],
+["Rodriguez v. United States",75,"2015 · you can't prolong a stop for a dog sniff"],
+["Heien v. North Carolina",75,"2014 · a reasonable mistake of law"],
+["Maryland v. King",75,"2013 · DNA swabs at arrest"],
+["Missouri v. McNeely",75,"2013 · no automatic exigency for blood draws"],
+["Birchfield v. North Dakota",75,"2016 · breath test yes, blood test no, without a warrant"],
+["Brigham City v. Stuart",75,"2006 · emergency-aid entry",["brigham city"]],
+["Kentucky v. King",75,"2011 · police-created exigency"],
+["Minnesota v. Carter",75,"1998 · short-term business guests lack standing"],
+["Rakas v. Illinois",75,"1978 · car passengers and \"standing\""],
+["Byrd v. United States",75,"2018 · the unauthorized rental-car driver"],
+["Collins v. Virginia",75,"2018 · the motorcycle under the carport"],
+["Navarette v. California",75,"2014 · an anonymous 911 tip"],
+["Michigan v. Sitz",75,"1990 · sobriety checkpoints"],
+["Vernonia School District 47J v. Acton",75,"1995 · drug-testing student athletes",["vernonia","vernonia v acton"]],
+["Safford Unified School District v. Redding",75,"2009 · strip search of a 13-year-old",["safford","safford v redding","redding"]],
+["United States v. Miller",75,"1976 · bank records and the third-party doctrine"],
+["Bond v. United States",75,"2000 · squeezing a bus passenger's bag"],
+["Torres v. Madrid",75,"2021 · shooting someone is a seizure"],
+["Caniglia v. Strom",75,"2021 · no \"community caretaking\" home entry"],
+["Lange v. California",75,"2021 · hot pursuit of a misdemeanor suspect"],
+["Silverman v. United States",75,"1961 · the spike mike"],
+["Camara v. Municipal Court",90,"1967 · housing inspections need warrants"],
+["Ker v. California",90,"1963 · state searches meet federal standards"],
+["Ex parte Jackson",90,"1878 · sealed mail is protected",["jackson"]]],
+gem:["Boyd v. United States",100,"1886 · private papers, and the Court's first great Fourth Amendment case"],
+rej:[["miranda v arizona","That's the Fifth (and Sixth). Wrong amendment, counselor."],["miranda","That's the Fifth. Wrong amendment, counselor."],["gideon v wainwright","That's the Sixth Amendment."]]},
+
+{q:"Name a Latin phrase lawyers still use.",kind:"phrase",a:[
+["Habeas corpus",10,"\"You should have the body\""],
+["Pro bono",10,"\"For the good\""],
+["Stare decisis",10,"\"To stand by things decided\""],
+["Et al.",10,"\"And others.\" Technically Latin. Technically counts.",["et alia"]],
+["Mens rea",25,"\"Guilty mind\""],["Res judicata",25,"\"A thing decided\"",["res adjudicata"]],
+["Amicus curiae",25,"\"Friend of the court\"",["amicus"]],["Prima facie",25,"\"At first sight\""],
+["Quid pro quo",25,"\"Something for something\""],["Pro se",25,"\"For oneself\""],
+["Certiorari",25,"\"To be more fully informed\"",["cert","writ of certiorari"]],["De novo",25,"\"Anew\""],
+["Bona fide",25,"\"In good faith\""],["Caveat emptor",25,"\"Let the buyer beware\""],
+["Ex post facto",25,"\"From a thing done afterward\""],["Subpoena",25,"\"Under penalty\""],
+["Per curiam",50,"\"By the court\""],["Actus reus",50,"\"Guilty act\""],
+["Res ipsa loquitur",50,"\"The thing speaks for itself\"",["res ipsa"]],["Sua sponte",50,"\"Of its own accord\""],
+["Ex parte",50,"\"From one side\""],["In camera",50,"\"In chambers\""],["Mandamus",50,"\"We command\"",["writ of mandamus"]],
+["Inter alia",50,"\"Among other things\""],["De minimis",50,"\"About trifles\""],["Corpus delicti",50,"\"Body of the crime\""],
+["Nolo contendere",50,"\"I do not wish to contend\"",["nolo"]],["In limine",50,"\"At the threshold\"",["motion in limine"]],
+["Respondeat superior",50,"\"Let the master answer\""],["Ad litem",50,"\"For the suit\"",["guardian ad litem"]],
+["Affidavit",50,"\"He has declared on oath\""],
+["Obiter dictum",75,"\"Said in passing\"",["dicta","dictum","obiter dicta","obiter"]],["Ultra vires",75,"\"Beyond the powers\""],
+["Nunc pro tunc",75,"\"Now for then\""],["Forum non conveniens",75,"\"Not a convenient forum\""],
+["Quantum meruit",75,"\"As much as deserved\""],["Sui generis",75,"\"Of its own kind\""],
+["Pendente lite",75,"\"While the suit is pending\""],["Qui tam",75,"\"Who sues on behalf of the king as well as himself\""],
+["Lis pendens",75,"\"A suit pending\""],["In rem",75,"\"Against the thing\""],["In personam",75,"\"Against the person\""],
+["Duces tecum",75,"\"Bring with you\"",["subpoena duces tecum"]],["Ab initio",75,"\"From the beginning\""],
+["Ejusdem generis",75,"\"Of the same kind\""],["Noscitur a sociis",75,"\"Known by its companions\""],
+["Mutatis mutandis",75,"\"With the necessary changes\""],["Ratio decidendi",75,"\"The reason for deciding\""],
+["Cy pres",75,"\"As near as possible\" (law French via Latin roots; we'll allow it)"],["In pari delicto",75,"\"In equal fault\""],
+["Expressio unius est exclusio alterius",75,"\"Expressing one excludes the other\"",["expressio unius"]],
+["Contra proferentem",75,"\"Against the offeror\""],
+["Damnum absque injuria",90,"\"Harm without legal injury\""],
+["Falsus in uno, falsus in omnibus",90,"\"False in one thing, false in all\"",["falsus in uno"]],
+["Volenti non fit injuria",90,"\"To a willing person, no injury is done\""],
+["Nemo iudex in causa sua",90,"\"No one should judge their own case\"",["nemo judex in causa sua"]],
+["Ignorantia juris non excusat",90,"\"Ignorance of the law excuses no one\"",["ignorantia legis non excusat","ignorantia juris"]],
+["Audi alteram partem",90,"\"Hear the other side\""]],
+gem:["Ipse dixit",100,"\"He himself said it\": the judicial eye-roll at an unsupported assertion"],
+rej:[["voir dire","Objection: that's Law French, not Latin. Sustained, regretfully."],["oyez","Law French again. Close, though."],["carpe diem","Latin, yes. Law, no."],["e pluribus unum","Latin, yes. Law, no."]]},
+
+{q:"Name an exception to the hearsay rule.",kind:"rule",a:[
+["Excited utterance",10,"FRE 803(2)",["excited utterances"]],
+["Dying declaration",10,"FRE 804(b)(2)",["dying declarations","statement under belief of imminent death"]],
+["Present sense impression",10,"FRE 803(1)"],
+["Business records",25,"FRE 803(6)",["business record","records of a regularly conducted activity"]],
+["Statement against interest",25,"FRE 804(b)(3)",["declaration against interest","against interest","statement against penal interest","declaration against penal interest"]],
+["Then-existing state of mind",25,"FRE 803(3)",["state of mind","then existing mental emotional or physical condition","then existing mental condition"]],
+["Opposing party's statement",25,"Strictly, not hearsay at all: FRE 801(d)(2). We'll allow it.",["admission","party admission","admission by party opponent","admission of a party opponent","statement of an opposing party","opposing party statement","admissions"]],
+["Statement for medical diagnosis or treatment",50,"FRE 803(4)",["medical diagnosis","medical treatment","medical diagnosis or treatment","statements for medical diagnosis"]],
+["Public records",50,"FRE 803(8)",["public record","public records and reports","official records"]],
+["Former testimony",50,"FRE 804(b)(1)",["prior testimony"]],
+["Recorded recollection",50,"FRE 803(5)",["past recollection recorded","recorded recollections"]],
+["Prior inconsistent statement",50,"Not hearsay if under oath: FRE 801(d)(1)(A)",["prior inconsistent statements"]],
+["Learned treatise",75,"FRE 803(18)",["learned treatises"]],
+["Residual exception",75,"FRE 807",["catch all","catchall","catch all exception","residual hearsay"]],
+["Forfeiture by wrongdoing",75,"FRE 804(b)(6)"],
+["Judgment of a previous conviction",75,"FRE 803(22)",["prior conviction","judgment of previous conviction"]],
+["Absence of a public record",90,"FRE 803(10)"],
+["Public records of vital statistics",90,"FRE 803(9)",["vital statistics"]],
+["Statement of personal or family history",90,"FRE 804(b)(4)",["personal or family history","pedigree"]],
+["Market reports and commercial publications",90,"FRE 803(17)",["market reports","commercial publications"]],
+["Records of religious organizations",90,"FRE 803(11)",["religious records"]],
+["Family records",90,"FRE 803(13)"],
+["Reputation concerning boundaries or general history",90,"FRE 803(20)",["reputation concerning boundaries"]],
+["Reputation concerning character",90,"FRE 803(21)"],
+["Statements in documents that affect an interest in property",90,"FRE 803(15)"],
+["Records of documents that affect an interest in property",90,"FRE 803(14)"],
+["Marriage, baptismal, and similar certificates",90,"FRE 803(12)",["marriage certificate","baptismal certificate","marriage certificates"]]],
+gem:["Statements in ancient documents",100,"FRE 803(16) · since 2017, only documents prepared before January 1, 1998",["ancient documents","ancient document","ancient documents rule","ancient documents exception"]],
+rej:[["relevance","That's an objection, not an exception."]]},
+
+{q:"Name a federal court of appeals.",kind:"circuit",a:[
+["Ninth Circuit",10,"San Francisco · the biggest, with 29 judgeships",["ninth","9th","9","ca9"]],
+["D.C. Circuit",25,"Washington · the agency-law powerhouse",["dc","district of columbia","cadc"]],
+["Fifth Circuit",25,"New Orleans",["fifth","5th","5","ca5"]],
+["Second Circuit",25,"New York · Learned Hand's court",["second","2nd","2","ca2"]],
+["Fourth Circuit",50,"Richmond",["fourth","4th","4","ca4"]],
+["Seventh Circuit",50,"Chicago · home of Posner and Easterbrook",["seventh","7th","7","ca7"]],
+["Eleventh Circuit",50,"Atlanta · split off from the Fifth in 1981",["eleventh","11th","11","ca11"]],
+["Third Circuit",75,"Philadelphia",["third","3rd","3","ca3"]],
+["Sixth Circuit",75,"Cincinnati",["sixth","6th","6","ca6"]],
+["First Circuit",75,"Boston · the smallest, with 6 judgeships",["first","1st","1","ca1"]],
+["Eighth Circuit",90,"St. Louis",["eighth","8th","8","ca8"]],
+["Tenth Circuit",90,"Denver",["tenth","10th","10","ca10"]]],
+gem:["Federal Circuit",100,"Washington · the only one defined by subject (patents, federal claims) instead of geography",["federal","fed","cafc"]],
+rej:[["twelfth","There is no Twelfth Circuit. Yet."],["12th","There is no Twelfth Circuit. Yet."],["supreme","Aim lower. Literally."]]},
+
+{q:"Name an intentional tort.",kind:"thing",a:[
+["Battery",10,"Harmful or offensive contact"],["Assault",10,"Apprehension of imminent contact"],
+["False imprisonment",25,"Confinement without consent"],
+["Intentional infliction of emotional distress",25,"Extreme and outrageous conduct",["iied","outrage"]],
+["Trespass to land",25,"Entry, no harm required",["trespass"]],
+["Conversion",50,"Trespass to chattels, but serious enough to make you pay for the thing"],
+["Defamation",50,"Libel or slander",["libel","slander"]],
+["Fraud",50,"Intentional misrepresentation",["deceit","intentional misrepresentation","fraudulent misrepresentation","misrepresentation"]],
+["Invasion of privacy",50,"Four torts in a trench coat",["privacy"]],
+["Trespass to chattels",75,"Meddling with someone's stuff (spam emails, per some courts)"],
+["Malicious prosecution",75,"Baseless criminal proceedings"],
+["Abuse of process",75,"Legal process used for an ulterior purpose"],
+["Intrusion upon seclusion",75,"A privacy tort",["intrusion"]],
+["False light",75,"A privacy tort; some states refuse to recognize it"],
+["Appropriation of name or likeness",75,"A privacy tort",["appropriation","misappropriation of likeness","right of publicity"]],
+["Public disclosure of private facts",75,"A privacy tort",["public disclosure"]],
+["Tortious interference",75,"With a contract or business expectancy",["tortious interference with contract","interference with contractual relations","tortious interference with business expectancy"]],
+["Wrongful use of civil proceedings",90,"Malicious prosecution's civil cousin"],
+["Injurious falsehood",90,"Trade libel; slander of title",["trade libel","slander of title","product disparagement"]],
+["Criminal conversation",90,"Adultery as a tort. Still alive in a few states."]],
+gem:["Alienation of affections",100,"Still on the books in North Carolina and a handful of states, and juries award real money"],
+rej:[["negligence","Negligence isn't intentional. That's the whole point."],["strict liability","No intent required. Wrong drawer."]]},
+
+{q:"Name a case in which the Supreme Court overruled its own precedent.",kind:"case",a:[
+["Brown v. Board of Education",10,"1954 · overruled Plessy v. Ferguson (1896)"],
+["Dobbs v. Jackson Women's Health Organization",10,"2022 · overruled Roe v. Wade and Planned Parenthood v. Casey"],
+["Lawrence v. Texas",25,"2003 · overruled Bowers v. Hardwick (1986)"],
+["Loper Bright Enterprises v. Raimondo",25,"2024 · overruled Chevron (1984)",["loper bright","loper"]],
+["Citizens United v. FEC",25,"2010 · overruled Austin v. Michigan Chamber of Commerce (1990)",["citizens united","citizens united v federal election commission"]],
+["Gideon v. Wainwright",25,"1963 · overruled Betts v. Brady (1942)"],
+["Obergefell v. Hodges",25,"2015 · overruled Baker v. Nelson (1972)"],
+["Mapp v. Ohio",50,"1961 · overruled Wolf v. Colorado (1949) on exclusion"],
+["West Coast Hotel Co. v. Parrish",50,"1937 · overruled Adkins v. Children's Hospital (1923)",["west coast hotel"]],
+["Katz v. United States",50,"1967 · effectively overruled Olmstead v. United States (1928)"],
+["Erie Railroad Co. v. Tompkins",50,"1938 · overruled Swift v. Tyson (1842)",["erie","erie v tompkins"]],
+["Brandenburg v. Ohio",50,"1969 · overruled Whitney v. California (1927)"],
+["Janus v. AFSCME",50,"2018 · overruled Abood v. Detroit Board of Education (1977)",["janus"]],
+["Payne v. Tennessee",75,"1991 · overruled Booth v. Maryland and South Carolina v. Gathers"],
+["Ramos v. Louisiana",75,"2020 · overruled Apodaca v. Oregon (1972)"],
+["South Dakota v. Wayfair",75,"2018 · overruled Quill Corp. v. North Dakota (1992)",["wayfair"]],
+["Crawford v. Washington",75,"2004 · displaced Ohio v. Roberts (1980)"],
+["Garcia v. San Antonio Metropolitan Transit Authority",75,"1985 · overruled National League of Cities v. Usery (1976)",["garcia"]],
+["Seminole Tribe of Florida v. Florida",75,"1996 · overruled Pennsylvania v. Union Gas (1989)",["seminole tribe","seminole tribe v florida"]],
+["Knick v. Township of Scott",75,"2019 · overruled Williamson County (1985)",["knick"]],
+["Franchise Tax Board of California v. Hyatt",90,"2019 · overruled Nevada v. Hall (1979)",["hyatt","franchise tax board v hyatt"]],
+["Montejo v. Louisiana",90,"2009 · overruled Michigan v. Jackson (1986)"],
+["Alleyne v. United States",90,"2013 · overruled Harris v. United States (2002)"],
+["Pearson v. Callahan",90,"2009 · dropped Saucier v. Katz's mandatory two-step (2001)"],
+["Graves v. New York ex rel. O'Keefe",90,"1939 · overruled Collector v. Day (1871)",["graves","graves v okeefe"]]],
+gem:["West Virginia State Board of Education v. Barnette",100,"1943 · overruled Minersville v. Gobitis, just three years old. \"If there is any fixed star…\"",["barnette","west virginia v barnette"]],
+rej:[["roe v wade","Roe was the one overruled, not the overruler."],["plessy v ferguson","Plessy was the one overruled."],["marbury v madison","Marbury overruled nothing. It just invented judicial review."]]}
+];
+
+
+const LINK="https://aeharper98.github.io/bottom-feeder/";
+const SQ=p=>p>=100?"🟪":p>=90?"🟥":p>=75?"🟧":p>=50?"🟨":p>=25?"🟩":p>0?"🟦":"⬜";
+const FLOORS=[
+ {f:"6",min:0,name:"Pro Se",line:"Bold of you to represent yourself.",v:{c:"#8b96a3",t:"c",b:"#c8a26b",h:"#6b4a2e"}},
+ {f:"5",min:150,name:"Doc Reviewer",line:"A windowless room where it is always Tuesday.",v:{c:"#6d6d6d",t:"#4a4a4a",b:"#ffffff",h:"#3b2a1e"}},
+ {f:"4",min:250,name:"Associate",line:"Billable, at least.",v:{c:"#24345e",t:"#a02c2c",b:"#6b3d1f",h:"#3b2a1e"}},
+ {f:"3",min:350,name:"Of Counsel",line:"Nobody knows what you do, including you.",v:{c:"#3a3a3a",t:"#7d1f3a",b:"#6b3d1f",h:"#9a9a9a"}},
+ {f:"2",min:450,name:"Billboard Lawyer",line:"Your face is on a bus bench.",v:{c:"#2e6fd8",t:"#f2c94c",b:"#6b3d1f",h:"#3b2a1e"}},
+ {f:"B",min:550,name:"Bottom Feeder",line:"Corner office in the basement.",v:{c:"#f4f1e6",t:"y",b:"#f2c94c",h:"#111",shades:1}}];
+const floorOf=s=>{let k=0;FLOORS.forEach((F,j)=>{if(s>=F.min)k=j});return k};
+
+const STATES="alabama,alaska,arizona,arkansas,california,colorado,connecticut,delaware,florida,georgia,hawaii,idaho,illinois,indiana,iowa,kansas,kentucky,louisiana,maine,maryland,massachusetts,michigan,minnesota,mississippi,missouri,montana,nebraska,nevada,new hampshire,new jersey,new mexico,new york,north carolina,north dakota,ohio,oklahoma,oregon,pennsylvania,rhode island,south carolina,south dakota,tennessee,texas,utah,vermont,virginia,washington,west virginia,wisconsin,wyoming".split(",");
+const norm=(s,kind)=>{
+ let t=String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’'.]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim();
+ t=(" "+t+" ").replace(/ united states /g," us ").replace(/ u s /g," us ").replace(/ (versus|vs) /g," v ").replace(/^ the /," ").trim();
+ if(kind==="circuit")t=t.replace(/\b(us|united|states|court|courts|of|appeals|for|the|circuit|cir)\b/g," ").replace(/\s+/g," ").trim();
+ return t;
+};
+const compact=t=>t.replace(/ /g,"");
+const gov=x=>x==="us"||STATES.includes(x)||x.startsWith("city of");
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+for(const P of DOCKET){
+ P.all=[...P.a.map(x=>({name:x[0],pts:x[1],note:x[2],al:x[3]||[]})),{name:P.gem[0],pts:100,note:P.gem[2],al:P.gem[3]||[],gem:true}];
+ P.keys=new Map();const auto=new Map();
+ for(const A of P.all){
+  for(const k of [A.name,...A.al])P.keys.set(compact(norm(k,P.kind)),A);
+  if(P.kind==="case"){const f=norm(A.name,"case").split(" v ");if(f.length===2){const pick=gov(f[0])?(gov(f[1])?null:f[1]):f[0];if(pick){const k=compact(pick);auto.set(k,auto.has(k)?null:A)}}}
+ }
+ for(const [k,A] of auto)if(A&&!P.keys.has(k))P.keys.set(k,A);
+ P.rej=new Map((P.rej||[]).map(([k,m])=>[compact(norm(k,P.kind)),m]));
+}
+function judge(P,raw){
+ const s=compact(norm(raw,P.kind));
+ if(!s)return{pts:0,blank:true};
+ if(P.rej.has(s))return{pts:0,msg:P.rej.get(s)};
+ if(P.keys.has(s)){const A=P.keys.get(s);return{pts:A.pts,A}}
+ if(s.length>=6){const lim=s.length>=10?2:1;let best=null,bd=9,tie=false;
+  for(const [k,A] of P.keys){if(k.length<5)continue;const d=lev(s,k);if(d<bd){bd=d;best=A;tie=false}else if(d===bd&&A!==best)tie=true}
+  if(best&&bd<=lim&&!tie)return{pts:best.pts,A:best,fuzzy:true}}
+ return{pts:0,miss:true};
+}
+
+/* pixel lawyer */
+const ROWS=["...hhhhhh.....","..hhhhhhhh....","..hssssssh....","..ssEssEss....","..ssssssss....","...ssmmss.....","....wwww......","..ccwTTwcc....",".cccwTTwccc...",".ccccTTcccc...",".scccTTcccs...",".s.cccccc.s...","...cccccc.bbbb","...cc..cc.bbbb","...cc..cc.....","..ggg..ggg...."];
+function sprite(v){
+ const col={h:v.h,s:"#f1c27d",E:"#1b1b1b",m:"#b5523b",w:"#ffffff",c:v.c,b:v.b,g:"#1b1b1b",y:"#f2c94c"};
+ let out="";
+ ROWS.forEach((r,y)=>{[...r].forEach((ch,x)=>{
+  let k=ch;if(k===".")return;
+  if(k==="T")k=v.t==="c"?"c":v.t==="y"?(y===8?"y":"w"):"T";
+  let fill=k==="T"?v.t:col[k];
+  if(v.shades&&y===3&&x>=2&&x<=9)fill="#111";
+  out+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${fill}"/>`;
+ })});
+ return out;
+}
+
+
+const $=id=>document.getElementById(id);
+$("floors").innerHTML=FLOORS.map((F,j)=>`<div class="fl" data-k="${j}"><b>${F.f}</b><span>${F.name.toUpperCase()}</span></div>`).join("");
+function place(s){
+ const k=floorOf(s),lo=FLOORS[k].min,hi=k<5?FLOORS[k+1].min:lo;
+ const f=k<5?k+Math.min(1,(s-lo)/(hi-lo))*.5:5;
+ $("track").style.setProperty("--f",f.toFixed(3));
+ document.querySelectorAll(".fl").forEach(el=>el.classList.toggle("on",+el.dataset.k===k));
+ $("mini").innerHTML=sprite(FLOORS[k].v);
+}
+
+/* sound */
+let snd=true,ac=null;
+try{snd=localStorage.getItem("bf-snd")!=="0"}catch(e){}
+const setSnd=()=>{$("snd").textContent=snd?"♪ ON":"♪ OFF";$("snd").setAttribute("aria-pressed",String(snd))};setSnd();
+$("snd").addEventListener("click",()=>{snd=!snd;setSnd();try{localStorage.setItem("bf-snd",snd?"1":"0")}catch(e){}});
+function beep(notes,type){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();let t=ac.currentTime;for(const [f,d] of notes){const o=ac.createOscillator(),g=ac.createGain();o.type=type||"square";o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.9}}catch(e){}}
+const DING=[[1047,.16],[784,.3]],BIG=[[523,.1],[659,.1],[784,.1],[1047,.35]],BUZZ=[[110,.35]];
+
+/* links to read more */
+function linkFor(P,A){
+ if(!A)return null;
+ if(P.kind==="case")return["Read the opinion →","https://www.courtlistener.com/?type=o&q="+encodeURIComponent('caseName:("'+A.name.replace(/"/g,"")+'")')+"&order_by=citeCount+desc"];
+ if(P.kind==="rule"){const m=A.note.match(/FRE (80[0-9])/);if(m)return["Read FRE "+m[1]+" →","https://www.law.cornell.edu/rules/fre/rule_"+m[1]]}
+ return null;
+}
+function addLink(el,L){if(!L)return;const a=document.createElement("a");a.textContent=L[0];a.href=L[1];a.target="_blank";a.rel="noopener";el.append(a)}
+
+/* game */
+const show=id=>{for(const s of ["start","play","end"])$(s).classList.toggle("hide",s!==id)};
+let i=0,results=[],t0=0,tick=null,locked=false;
+const LIMIT=25000,hrs=p=>(p/10).toFixed(1);
+try{$("bench").checked=localStorage.getItem("bf-bench")==="1"}catch(e){}
+$("bench").addEventListener("change",e=>{try{localStorage.setItem("bf-bench",e.target.checked?"1":"0")}catch(err){}});
+const total=()=>results.reduce((s,r)=>s+r.pts,0);
+function ride(moved){
+ const c=$("car");
+ if(!moved){c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");return}
+ c.classList.remove("open");
+ setTimeout(()=>{place(total());setTimeout(()=>c.classList.add("open"),900)},300);
+}
+
+function ask(){
+ const P=DOCKET[i];locked=false;
+ $("qn").textContent=`${i+1} / 7`;$("run").textContent=`${hrs(total())} HRS`;
+ $("prompt").textContent=P.q;$("inp").value="";$("inp").disabled=false;$("sub").disabled=false;$("skip").disabled=false;
+ $("res").classList.add("hide");show("play");$("inp").focus();
+ const bench=$("bench").checked;$("meter").classList.toggle("hide",bench);$("bar").style.width="100%";
+ clearInterval(tick);
+ if(!bench){t0=Date.now();tick=setInterval(()=>{const left=Math.max(0,LIMIT-(Date.now()-t0));$("bar").style.width=(left/LIMIT*100)+"%";if(!left)submit(false)},100)}
+}
+function submit(pass){
+ if(locked)return;locked=true;clearInterval(tick);
+ const P=DOCKET[i],raw=pass?"":$("inp").value,r=judge(P,raw);r.raw=raw;r.pass=pass;results.push(r);
+ $("inp").disabled=true;$("sub").disabled=true;$("skip").disabled=true;$("inp").blur();
+ const v=$("rv");
+ if(r.pts){v.className="v ok";v.textContent=`✓ +${hrs(r.pts)} HRS`}
+ else{v.className="v no";v.textContent=r.blank?(pass?"PASSED":"TIME'S UP"):"✗ NOT ON THE LIST"}
+ $("rans").textContent=r.A?r.A.name:r.blank?"":`“${raw.trim()}”`;$("rans").classList.toggle("hide",!$("rans").textContent);
+ $("rnote").textContent=r.A?r.A.note+(r.fuzzy?" (spelling fixed)":""):r.msg||"";
+ $("rlink").innerHTML="";addLink($("rlink"),linkFor(P,r.A));
+ $("next").textContent=i===6?"SEE RESULT ▼":"NEXT ▼";
+ $("run").textContent=`${hrs(total())} HRS`;
+ $("res").classList.remove("hide");$("meter").classList.add("hide");
+ ride(r.pts>0);beep(r.pts>=90?BIG:r.pts?DING:BUZZ,r.pts?"square":"sawtooth");
+ $("next").focus({preventScroll:true});
+ $("res").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function shareText(){
+ const s=total(),F=FLOORS[floorOf(s)];
+ return `BOTTOM FEEDER #1\nFloor ${F.f}: ${F.name} · ${hrs(s)} hrs\n${results.map(r=>SQ(r.pts)).join("")}\n${LINK}`;
+}
+function finish(){
+ const s=total(),F=FLOORS[floorOf(s)];
+ place(s);$("car").classList.add("open");$("hero").innerHTML=sprite(F.v);
+ $("ehrs").textContent=hrs(s)+" HRS";$("erank").textContent=`FLOOR ${F.f}: ${F.name.toUpperCase()}`;$("eline").textContent=F.line;
+ $("share").textContent=shareText();$("copied").textContent="";
+ const ul=$("list");ul.innerHTML="";
+ DOCKET.forEach((P,k)=>{const r=results[k],rare=P.all.find(a=>a.gem),li=document.createElement("li");
+  const q=document.createElement("div");q.className="q";q.textContent=`${k+1}. ${P.q}`;
+  const you=document.createElement("div");you.textContent=(r.A?`${SQ(r.pts)} ${r.A.name} · +${hrs(r.pts)}`:`⬜ ${r.blank?(r.pass?"Passed":"Time ran out"):"“"+r.raw.trim()+"”"}`);
+  li.append(q,you);addLink(li,linkFor(P,r.A));
+  if(rare!==r.A){const g=document.createElement("div");g.className="mut";g.textContent=`Rarest: ${rare.name} · ${rare.note}`;li.append(g);const L=linkFor(P,rare);if(L){L[0]=L[0].replace("the opinion","it");addLink(li,L)}}
+  ul.append(li)});
+ show("end");scrollTo({top:0,behavior:"smooth"});beep(F.f==="B"?BIG.concat(BIG):DING);
+}
+async function copyIt(msg){
+ const t=shareText();
+ try{await navigator.clipboard.writeText(t);$("copied").textContent=msg||"Copied, with the link.";return true}
+ catch(e){const r=document.createRange();r.selectNodeContents($("share"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$("copied").textContent="Couldn't copy automatically. The result is selected: copy it from there.";return false}
+}
+$("go").addEventListener("click",()=>{i=0;results=[];place(0);beep([[30,.01]]);ask()});
+$("again").addEventListener("click",()=>{i=0;results=[];place(0);show("start");scrollTo({top:0})});
+$("form").addEventListener("submit",e=>{e.preventDefault();submit(false)});
+$("skip").addEventListener("click",()=>submit(true));
+$("next").addEventListener("click",()=>{if(i===6)finish();else{i++;ask()}});
+$("copy").addEventListener("click",()=>copyIt());
+$("shareBtn").addEventListener("click",async()=>{
+ if(navigator.share){try{await navigator.share({text:shareText()});return}catch(e){if(e&&e.name==="AbortError")return}}
+ copyIt("Sharing isn't available here, so the result and link were copied instead.");
+});
+place(0);
+window.__bf={judge,DOCKET,shareText};
+}
+</script>
+</body>
+</html>
