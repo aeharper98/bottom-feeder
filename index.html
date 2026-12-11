@@ -83,7 +83,7 @@ form .row button{flex:1}
 .ladder b{font:9px var(--px);min-width:34px;color:var(--burg)}
 .review{display:flex;gap:14px;align-items:center;margin-bottom:10px}
 .review svg{flex:none;width:72px;height:auto;image-rendering:pixelated;background:#fffdf0;border:3px solid #1b1b1b}
-.big{font:11px/1.6 var(--px);color:var(--mut)}
+.big{font:15px/1.6 var(--px);color:var(--burg)}
 #erank{font-size:16px;margin:4px 0 0}
 .share{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.5 var(--ty);background:#fffdf0;border:3px dashed var(--ink);padding:12px;margin:12px 0}
 .end-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -120,7 +120,7 @@ form .row button{flex:1}
 
  <section class="pad" id="start">
   <h2>NAME THE RAREST RIGHT ANSWER.</h2>
-  <p>7 law questions. Every right answer rides the elevator. The rarer the answer, the lower it goes, and the lower you go, the more successful the lawyer.</p>
+  <p>7 law questions. Every right answer scores 10 to 100 points and rides the elevator. The rarer the answer, the more points and the lower it goes. Lower is more successful.</p>
   <ul class="ladder" id="ladder"></ul>
   <p class="mut" style="margin-top:8px">Wrong? Keep guessing until the clock runs out.</p>
   <div class="row" style="margin-top:14px">
@@ -130,7 +130,7 @@ form .row button{flex:1}
  </section>
 
  <section class="pad hide" id="play">
-  <div class="top"><span id="qn"></span></div>
+  <div class="top"><span id="qn"></span><span id="score"></span></div>
   <p class="prompt" id="prompt"></p>
   <form id="form" autocomplete="off">
    <input id="inp" aria-label="Your answer" placeholder="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80">
@@ -147,7 +147,7 @@ form .row button{flex:1}
  </section>
 
  <section class="pad hide" id="end">
-  <div class="review"><svg id="hero" viewBox="0 0 14 16" aria-hidden="true"></svg><div><div class="big">YOUR RANK</div><h2 id="erank"></h2><p id="eline" class="mut" style="margin:4px 0 0"></p></div></div>
+  <div class="review"><svg id="hero" viewBox="0 0 14 16" aria-hidden="true"></svg><div><div class="big" id="etotal"></div><h2 id="erank"></h2><p id="eline" class="mut" style="margin:4px 0 0"></p></div></div>
   <div class="share" id="share"></div>
   <div class="end-btns">
    <button class="go" id="copy">COPY RESULT</button>
@@ -390,12 +390,12 @@ const AI_PTS=75;
 
 /* Each right answer lands on one floor, by rarity. */
 const FLOORS=[
- {num:"52",name:"Pro Se",line:"Kitchen-table lawyering. Bold.",sq:"🟦",props:"🍳 📄 🪑",v:{c:"#8b96a3",t:"c",b:"#c8a26b",h:"#6b4a2e"}},
- {num:"41",name:"Doc Reviewer",line:"A windowless room where it is always Tuesday.",sq:"🟩",props:"📦 📦 🔦 📦",v:{c:"#6d6d6d",t:"#4a4a4a",b:"#ffffff",h:"#3b2a1e"}},
- {num:"30",name:"Associate",line:"Billable, at least.",sq:"🟨",props:"💻 ☕ ⏱️ ☕",v:{c:"#24345e",t:"#a02c2c",b:"#6b3d1f",h:"#3b2a1e"}},
- {num:"19",name:"Of Counsel",line:"Nobody knows what you do, including you.",sq:"🟧",props:"🛋️ 🪴 ❓",v:{c:"#3a3a3a",t:"#7d1f3a",b:"#6b3d1f",h:"#9a9a9a"}},
- {num:"8",name:"Billboard Lawyer",line:"Your face is on a bus bench. Injured? Call you.",sq:"🟥",props:"📞 💸 📺",v:{c:"#2e6fd8",t:"#f2c94c",b:"#6b3d1f",h:"#3b2a1e"}},
- {num:"B3",name:"Bottom Feeder",line:"Corner office in the basement. Never more successful, never less respected.",sq:"🟪",props:"💰 🐟 🛁 💰",v:{c:"#f4f1e6",t:"y",b:"#f2c94c",h:"#111",shades:1}}];
+ {num:"52",name:"Pro Se",line:"Kitchen-table lawyering. Bold.",sq:"🍳",props:"🍳 📄 🪑",v:{c:"#8b96a3",t:"c",b:"#c8a26b",h:"#6b4a2e"}},
+ {num:"41",name:"Doc Reviewer",line:"A windowless room where it is always Tuesday.",sq:"📦",props:"📦 📦 🔦 📦",v:{c:"#6d6d6d",t:"#4a4a4a",b:"#ffffff",h:"#3b2a1e"}},
+ {num:"30",name:"Associate",line:"Billable, at least.",sq:"💼",props:"💻 ☕ ⏱️ ☕",v:{c:"#24345e",t:"#a02c2c",b:"#6b3d1f",h:"#3b2a1e"}},
+ {num:"19",name:"Of Counsel",line:"Nobody knows what you do, including you.",sq:"🛋️",props:"🛋️ 🪴 ❓",v:{c:"#3a3a3a",t:"#7d1f3a",b:"#6b3d1f",h:"#9a9a9a"}},
+ {num:"8",name:"Billboard Lawyer",line:"Your face is on a bus bench. Injured? Call you.",sq:"🚑",props:"📞 🚑 💸",v:{c:"#2e6fd8",t:"#f2c94c",b:"#6b3d1f",h:"#3b2a1e"}},
+ {num:"B3",name:"Bottom Feeder",line:"Corner office in the basement. Never more successful, never less respected.",sq:"🦞",props:"💰 🦞 🛁 💰",v:{c:"#f4f1e6",t:"y",b:"#f2c94c",h:"#111",shades:1}}];
 const depthOf=p=>p>=100?5:p>=90?4:p>=75?3:p>=50?2:p>=25?1:0;
 
 const STATES="alabama,alaska,arizona,arkansas,california,colorado,connecticut,delaware,florida,georgia,hawaii,idaho,illinois,indiana,iowa,kansas,kentucky,louisiana,maine,maryland,massachusetts,michigan,minnesota,mississippi,missouri,montana,nebraska,nevada,new hampshire,new jersey,new mexico,new york,north carolina,north dakota,ohio,oklahoma,oregon,pennsylvania,rhode island,south carolina,south dakota,tennessee,texas,utah,vermont,virginia,washington,west virginia,wisconsin,wyoming".split(",");
@@ -423,6 +423,7 @@ function judge(P,raw){
  if(!s)return{pts:0,blank:true};
  if(P.rej.has(s))return{pts:0,msg:P.rej.get(s)};
  if(P.keys.has(s)){const A=P.keys.get(s);return{pts:A.pts,A}}
+ if(s.length>=8){let hit=null,n=0;for(const [k,A] of P.keys)if(k.startsWith(s)&&A!==hit){hit=A;n++}if(n===1)return{pts:hit.pts,A:hit}}
  if(s.length>=6){const lim=s.length>=10?2:1;let best=null,bd=9,tie=false;
   for(const [k,A] of P.keys){if(k.length<5)continue;const d=lev(s,k);if(d<bd){bd=d;best=A;tie=false}else if(d===bd&&A!==best)tie=true}
   if(best&&bd<=lim&&!tie)return{pts:best.pts,A:best,fuzzy:true}}
@@ -578,7 +579,7 @@ const isPhone=()=>matchMedia("(max-width:759px)").matches;
 
 async function ask(){
  const P=DOCKET[i];locked=true;timedOut=false;
- $("qn").textContent=`QUESTION ${i+1} OF 7`;
+ $("qn").textContent=`QUESTION ${i+1} OF 7`;$("score").textContent=`${total()} PTS`;
  $("prompt").textContent=P.q;$("inp").value="";
  $("res").classList.add("hide");$("meter").classList.add("hide");show("play");
  if(carY!==STOP_Y[0]-CH)await ride(0,true);
@@ -622,9 +623,9 @@ async function submit(pass,timeout){
   locked=false;return;
  }
  clearInterval(tick);$("inp").blur();
- r.raw=raw;r.pass=pass;r.depth=r.pts?depthOf(r.pts):-1;results.push(r);
+ r.raw=raw;r.pass=pass;r.timeout=!pass&&!r.pts;r.depth=r.pts?depthOf(r.pts):-1;results.push(r);$("score").textContent=`${total()} PTS`;
  const F=r.pts?FLOORS[r.depth]:null,v=$("rv");
- if(F){v.className="v ok";v.textContent=`✓ FLOOR ${F.num} · ${F.name.toUpperCase()}`}
+ if(F){v.className="v ok";v.textContent=`✓ +${r.pts} · FLOOR ${F.num} · ${F.name.toUpperCase()}`}
  else{v.className="v no";v.textContent=pass?"PASSED":"TIME'S UP"}
  $("rans").textContent=r.A?r.A.name:"";$("rans").classList.toggle("hide",!r.A);
  $("rnote").textContent=r.A?r.A.note+(r.fuzzy?" (spelling fixed)":"")+(r.ai?" (Not on our list; checked by AI.)":""):"";
@@ -643,20 +644,22 @@ async function submit(pass,timeout){
  if(isPhone())setTimeout(()=>$("res").scrollIntoView({block:"nearest",behavior:"smooth"}),600);
  $("next").focus({preventScroll:true});
 }
-const overall=()=>{const sum=results.reduce((s,r)=>s+Math.max(0,r.depth),0);return Math.round(sum/7)};
+const total=()=>results.reduce((s,r)=>s+r.pts,0);
+const overall=()=>depthOf(Math.round(total()/7));
+const emo=r=>r.depth>=0?FLOORS[r.depth].sq:r.pass?"🤐":r.timeout?"⌛":"❌";
 function shareText(){
  const F=FLOORS[overall()];
- return `BOTTOM FEEDER #1 · ${F.name}\n${results.map(r=>r.depth>=0?FLOORS[r.depth].sq:"⬜").join("")}\n${LINK}`;
+ return `BOTTOM FEEDER #1\n${results.map(emo).join("")}\n${total()} / 700 · ${F.name}\n${LINK}`;
 }
 async function finish(){
  const k=overall(),F=FLOORS[k];
  show("end");
- $("hero").innerHTML=sprite(F.v);$("erank").textContent=F.name.toUpperCase();$("eline").textContent=F.line;
+ $("hero").innerHTML=sprite(F.v);$("erank").textContent=F.name.toUpperCase();$("etotal").textContent=`${total()} / 700 POINTS`;$("eline").textContent=F.line;
  $("share").textContent=shareText();$("copied").textContent="";
  const ul=$("list");ul.innerHTML="";
  DOCKET.forEach((P,j)=>{const r=results[j],rare=P.all.find(a=>a.gem),li=document.createElement("li");
   const q=document.createElement("div");q.className="q";q.textContent=`${j+1}. ${P.q}`;
-  const you=document.createElement("div");you.textContent=r.A?`${FLOORS[r.depth].sq} ${r.A.name} · ${FLOORS[r.depth].name}`:`⬜ ${r.blank?(r.pass?"Passed":"Time ran out"):"“"+r.raw.trim()+"”"}`;
+  const you=document.createElement("div");you.textContent=r.A?`${FLOORS[r.depth].sq} ${r.A.name} · +${r.pts} · ${FLOORS[r.depth].name}`:`${emo(r)} ${r.blank?(r.pass?"Passed":"Time ran out"):"“"+r.raw.trim()+"”"}`;
   li.append(q,you);addLink(li,linkFor(P,r.A));
   if(rare!==r.A){const g=document.createElement("div");g.className="mut";g.textContent=`Bottom Feeder answer: ${rare.name} · ${rare.note}`;li.append(g);const L=linkFor(P,rare);if(L){L[0]=L[0].replace("the opinion","it");addLink(li,L)}}
   ul.append(li)});
