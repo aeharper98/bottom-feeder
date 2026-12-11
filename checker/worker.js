@@ -73,10 +73,6 @@ export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
-    // Diagnostics: names of configured settings only (never values).
-    if (request.method === "GET" && new URL(request.url).pathname === "/diag") {
-      return json({ settings: Object.keys(env || {}), version: "diag-1" }, 200, origin);
-    }
     if (request.method !== "POST") return json({ error: "POST only" }, 405, origin);
     if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: "origin" }, 403, origin);
 
@@ -119,7 +115,7 @@ Rules:
 - canonical: the standard full name of the answer (for a case, "Party v. Party"), or "" if not correct.
 - note: one short factual line under 15 words (for a case, the year and what it held), or a brief reason it was rejected.`;
 
-    const apiKey = String(env.ANTHROPIC_API_KEY || "").trim();
+    const apiKey = String(env.ANTHROPIC_API_KEY || env.ANTRHOPIC_API_KEY || "").trim(); // second spelling: the name as saved in the dashboard
     if (!apiKey) return json({ error: "no key: add the ANTHROPIC_API_KEY secret" }, 500, origin);
 
     let verdict = { correct: false, canonical: "", note: "" };
