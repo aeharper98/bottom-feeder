@@ -115,13 +115,16 @@ Rules:
 - canonical: the standard full name of the answer (for a case, "Party v. Party"), or "" if not correct.
 - note: one short factual line under 15 words (for a case, the year and what it held), or a brief reason it was rejected.`;
 
+    const apiKey = String(env.ANTHROPIC_API_KEY || "").trim();
+    if (!apiKey) return json({ error: "no key: add the ANTHROPIC_API_KEY secret" }, 500, origin);
+
     let verdict = { correct: false, canonical: "", note: "" };
     try {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-api-key": env.ANTHROPIC_API_KEY,
+          "x-api-key": apiKey,
           "anthropic-version": "2026-10-21",
         },
         body: JSON.stringify({
@@ -131,7 +134,11 @@ Rules:
           messages: [{ role: "user", content: prompt }],
         }),
       });
-      if (!r.ok) return json({ error: "upstream " + r.status }, 502, origin);
+      if (!r.ok) {
+        let detail = "";
+        try { const e = await r.json(); detail = (e.error && e.error.message) || ""; } catch {}
+        return json({ error: "upstream " + r.status, detail: detail.slice(0, 200), keyShape: apiKey.slice(0, 7) + "… (" + apiKey.length + " chars)" }, 502, origin);
+      }
       const msg = await r.json();
       if (msg.stop_reason === "refusal") {
         verdict.note = "Couldn't be checked.";
