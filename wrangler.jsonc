@@ -5,6 +5,9 @@
   "main": "checker/worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "keep_vars": true
+  "keep_vars": true,
+  // Player counts + notes to the creator (SQLite Durable Object, free plan).
+  "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "Ledger" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ledger"] }]
   // ANTHROPIC_API_KEY is a secret set in the Cloudflare dashboard; deploys keep it.
 }

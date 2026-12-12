@@ -93,6 +93,10 @@ form .row button{flex:1}
 .list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:12px}
 .list li{border-top:2px solid var(--rule);padding-top:10px}
 .list .q{font:8px/1.8 var(--px);color:var(--burg)}
+.accom{border:3px solid var(--ink);margin:14px 0 0;padding:6px 12px 8px;display:grid}
+.accom legend{font:9px var(--px);color:var(--burg);padding:0 6px}
+.fb textarea,.fb input{display:block;width:100%;font:18px var(--ty);padding:10px 12px;border:3px solid #1b1b1b;border-radius:0;background:#fffdf0;color:var(--ink);margin-bottom:10px;-webkit-appearance:none}
+.fb button{width:100%}
 .hide{display:none!important}
 
 @media(min-width:760px){
@@ -122,14 +126,19 @@ form .row button{flex:1}
  </div>
 
  <section class="pad" id="start">
+  <div class="top"><span id="edn"></span><span id="plays"></span></div>
   <h2>NAME THE RAREST RIGHT ANSWER.</h2>
   <p>7 law questions. Every right answer scores 10 to 100 points and rides the elevator. The rarer the answer, the more points and the lower it goes. Lower is more successful.</p>
   <ul class="ladder" id="ladder"></ul>
   <p class="mut" style="margin-top:8px">Wrong? Keep guessing until the clock runs out.</p>
   <div class="row" style="margin-top:14px">
    <button class="go" id="go">START ▼</button>
-   <label class="toggle"><input type="checkbox" id="bench"> No timer</label>
   </div>
+  <fieldset class="accom"><legend>ACCOMMODATIONS</legend>
+   <label class="toggle"><input type="radio" name="acc" value="std" checked> Standard (35 sec)</label>
+   <label class="toggle"><input type="radio" name="acc" value="tah"> Exam time and a half (52 sec)</label>
+   <label class="toggle"><input type="radio" name="acc" value="none"> No time limit</label>
+  </fieldset>
  </section>
 
  <section class="pad hide" id="play">
@@ -151,6 +160,7 @@ form .row button{flex:1}
 
  <section class="pad hide" id="end">
   <div class="review"><svg id="hero" viewBox="0 0 14 16" aria-hidden="true"></svg><div><div class="big" id="etotal"></div><h2 id="erank"></h2><p id="eline" class="mut" style="margin:4px 0 0"></p></div></div>
+  <p class="small hide" id="eacc" style="margin:0 0 6px"></p><p class="small hide" id="eplays" style="margin:0"></p>
   <div class="share" id="share"></div>
   <div class="end-btns">
    <button class="go" id="copy">COPY RESULT</button>
@@ -160,12 +170,20 @@ form .row button{flex:1}
   <p class="small" id="copied" role="status" style="margin:10px 0 0;min-height:1.5em"></p>
   <h2 style="margin-top:18px">YOUR ANSWERS</h2>
   <ul class="list" id="list"></ul>
+  <div class="fb">
+   <h2 style="margin-top:22px">NOTE TO THE CREATOR</h2>
+   <p class="small">Question ideas, answers we missed, bugs, compliments. It goes straight to the person who made this.</p>
+   <textarea id="fbtext" rows="4" maxlength="1000" aria-label="Your note" placeholder="Objection! I'd like to submit…"></textarea>
+   <input id="fbname" maxlength="60" aria-label="Your name (optional)" placeholder="Your name (optional)">
+   <button class="go" id="fbsend">SEND NOTE</button>
+   <p class="small" id="fbmsg" role="status" style="margin:10px 0 0;min-height:1.5em"></p>
+  </div>
  </section>
 </main>
 
 <script>
 {
-const DOCKET=[
+const DOCKETS={1:[
 {q:"Name a Chief Justice of the United States.",kind:"person",a:[
 ["John Roberts",10,"2005–present",["roberts"]],
 ["John Marshall",10,"1801–1835 · Marbury v. Madison",["marshall"]],
@@ -398,7 +416,262 @@ rej:[["negligence","Negligence isn't intentional. That's the whole point."],["st
 ["Graves v. New York ex rel. O'Keefe",90,"1939 · overruled Collector v. Day (1871)",["graves","graves v okeefe"]]],
 gem:["West Virginia State Board of Education v. Barnette",100,"1943 · overruled Minersville v. Gobitis, just three years old. \"If there is any fixed star…\"",["barnette","west virginia v barnette"]],
 rej:[["roe v wade","Roe was the one overruled, not the overruler."],["plessy v ferguson","Plessy was the one overruled."],["marbury v madison","Marbury overruled nothing. It just invented judicial review."]]}
-];
+],
+2:[
+{q:"Name an amendment to the U.S. Constitution (by number or by what it does).",kind:"amend",a:[
+["First Amendment", 10, "Speech, religion, press, assembly, petition", ["free speech", "freedom of speech", "freedom of religion", "freedom of the press", "free press", "freedom of assembly", "first", "1st", "1", "i"]],
+["Second Amendment", 10, "The right to keep and bear arms", ["right to bear arms", "bear arms", "gun rights", "second", "2nd", "2", "ii"]],
+["Third Amendment", 75, "No quartering soldiers in your house. Almost never litigated: Engblom v. Carey (2d Cir. 1982) is the rare case", ["quartering", "quartering soldiers", "no quartering", "third", "3rd", "3", "iii"]],
+["Fourth Amendment", 10, "Unreasonable searches and seizures", ["search and seizure", "searches and seizures", "unreasonable search and seizure", "fourth", "4th", "4", "iv"]],
+["Fifth Amendment", 10, "Self-incrimination, double jeopardy, grand juries, takings", ["plead the fifth", "self incrimination", "double jeopardy", "takings clause", "takings", "fifth", "5th", "5", "v"]],
+["Sixth Amendment", 25, "Speedy trial, jury, counsel, confrontation", ["right to counsel", "speedy trial", "confrontation clause", "sixth", "6th", "6", "vi"]],
+["Seventh Amendment", 75, "Civil jury trial when more than $20 is at stake", ["civil jury", "civil jury trial", "seventh", "7th", "7", "vii"]],
+["Eighth Amendment", 25, "No cruel and unusual punishment or excessive bail", ["cruel and unusual punishment", "cruel and unusual", "excessive bail", "eighth", "8th", "8", "viii"]],
+["Ninth Amendment", 75, "Listing some rights doesn't deny others the people keep", ["unenumerated rights", "ninth", "9th", "9", "ix"]],
+["Tenth Amendment", 50, "Powers not delegated are reserved to the states or the people", ["reserved powers", "states rights", "tenth", "10th", "10", "x"]],
+["Eleventh Amendment", 90, "States can't be sued in federal court by citizens of other states (1795)", ["state sovereign immunity", "eleventh", "11th", "11", "xi"]],
+["Twelfth Amendment", 90, "Separate electoral ballots for President and Vice President (1804)", ["twelfth", "12th", "12", "xii"]],
+["Thirteenth Amendment", 25, "Abolished slavery (1865)", ["abolition of slavery", "abolished slavery", "abolishing slavery", "thirteenth", "13th", "13", "xiii"]],
+["Fourteenth Amendment", 10, "Citizenship, due process and equal protection for the states (1868)", ["equal protection", "equal protection clause", "citizenship clause", "fourteenth", "14th", "14", "xiv"]],
+["Fifteenth Amendment", 75, "Voting can't be denied on account of race (1870)", ["fifteenth", "15th", "15", "xv"]],
+["Sixteenth Amendment", 50, "The federal income tax (1913)", ["income tax", "sixteenth", "16th", "16", "xvi"]],
+["Seventeenth Amendment", 90, "Direct election of senators (1913)", ["direct election of senators", "seventeenth", "17th", "17", "xvii"]],
+["Eighteenth Amendment", 25, "Prohibition (1919)", ["prohibition", "eighteenth", "18th", "18", "xviii"]],
+["Nineteenth Amendment", 25, "Women's right to vote (1920)", ["womens suffrage", "women's right to vote", "womens right to vote", "suffrage", "nineteenth", "19th", "19", "xix"]],
+["Twentieth Amendment", 90, "The \"Lame Duck\" amendment: terms start in January (1933)", ["lame duck", "lame duck amendment", "twentieth", "20th", "20", "xx"]],
+["Twenty-First Amendment", 50, "Repealed Prohibition (1933)", ["repeal of prohibition", "repealed prohibition", "twenty first", "21st", "21", "xxi"]],
+["Twenty-Second Amendment", 50, "Presidents get two terms (1951)", ["two term limit", "presidential term limits", "term limits", "twenty second", "22nd", "22", "xxii"]],
+["Twenty-Third Amendment", 90, "Electoral votes for Washington, D.C. (1961)", ["twenty third", "23rd", "23", "xxiii"]],
+["Twenty-Fourth Amendment", 90, "No poll taxes in federal elections (1964)", ["poll tax", "poll taxes", "twenty fourth", "24th", "24", "xxiv"]],
+["Twenty-Fifth Amendment", 50, "Presidential succession and disability (1967)", ["presidential succession", "presidential disability", "twenty fifth", "25th", "25", "xxv"]],
+["Twenty-Sixth Amendment", 75, "Voting age of 18 (1971)", ["voting age", "18 year old vote", "twenty sixth", "26th", "26", "xxvi"]]],
+gem:["Twenty-Seventh Amendment", 100, "Congressional pay raises wait until after the next election. Proposed in 1789, ratified in 1992", ["congressional pay", "twenty seventh", "27th", "27", "xxvii"]],
+rej:[["28th","There is no 28th Amendment. Yet."],["twenty eighth","There is no 28th Amendment. Yet."],["equal rights amendment","Passed Congress in 1972, never ratified in time."],["era","Passed Congress in 1972, never ratified in time."],["bill of rights","That's ten of them. Pick one."],["due process","The Fifth and the Fourteenth both have one. Pick a number."]]},
+
+{q:"Name a Supreme Court Justice who never became Chief Justice.",kind:"person",a:[
+["Ruth Bader Ginsburg",10,"1993–2020 · the Notorious RBG",["rbg","ginsburg","ruth ginsburg","notorious rbg"]],
+["Thurgood Marshall",10,"1967–1991 · argued Brown v. Board before joining the Court",["thurgood"]],
+["Antonin Scalia",10,"1986–2016",["scalia","nino scalia"]],
+["Sonia Sotomayor",10,"2009–present",["sotomayor"]],
+["Clarence Thomas",10,"1991–present",["thomas"]],
+["Sandra Day O'Connor",25,"1981–2006 · the first woman on the Court",["oconnor","sandra day oconnor","sandra oconnor"]],
+["Elena Kagan",25,"2010–present",["kagan"]],
+["Brett Kavanaugh",25,"2018–present",["kavanaugh"]],
+["Amy Coney Barrett",25,"2020–present",["barrett","acb"]],
+["Neil Gorsuch",25,"2017–present",["gorsuch"]],
+["Samuel Alito",25,"2006–present",["alito"]],
+["Ketanji Brown Jackson",25,"2022–present",["kbj","ketanji jackson"]],
+["Oliver Wendell Holmes Jr.",25,"1902–1932 · the Great Dissenter",["holmes","oliver wendell holmes"]],
+["Stephen Breyer",50,"1994–2022",["breyer"]],
+["Anthony Kennedy",50,"1988–2018",["kennedy"]],
+["Louis Brandeis",50,"1916–1939",["brandeis"]],
+["David Souter",50,"1990–2009",["souter"]],
+["John Paul Stevens",50,"1975–2010",["stevens"]],
+["Felix Frankfurter",50,"1939–1962",["frankfurter"]],
+["Hugo Black",50,"1937–1971",["black"]],
+["William O. Douglas",50,"1939–1975 · the longest-serving Justice ever",["douglas","william douglas"]],
+["Benjamin Cardozo",50,"1932–1938",["cardozo"]],
+["William Brennan",50,"1956–1990",["brennan"]],
+["Harry Blackmun",50,"1970–1994 · wrote Roe v. Wade",["blackmun"]],
+["Byron White",50,"1962–1993 · \"Whizzer,\" who once led the NFL in rushing",["whizzer white"]],
+["Lewis Powell",50,"1972–1987",["powell"]],
+["Robert H. Jackson",75,"1941–1954 · took leave to be chief U.S. prosecutor at Nuremberg",["robert jackson"]],
+["John Marshall Harlan",75,"There were two: the Plessy dissenter and his grandson",["harlan"]],
+["Joseph Story",75,"1812–1845 · appointed at 32",["story"]],
+["Potter Stewart",75,"1958–1981 · \"I know it when I see it\"",["stewart"]],
+["Abe Fortas",75,"1965–1969 · resigned under an ethics cloud",["fortas"]],
+["Arthur Goldberg",75,"1962–1965 · left to be UN Ambassador",["goldberg"]],
+["Samuel Chase",75,"1796–1811 · the only Justice ever impeached (acquitted)",["chase"]],
+["Bushrod Washington",75,"1799–1829 · George Washington's nephew",["bushrod"]],
+["Owen Roberts",75,"1930–1945 · the \"switch in time\"",[]],
+["Frank Murphy",75,"1940–1949 · dissented in Korematsu",["murphy"]],
+["Tom C. Clark",75,"1949–1967 · wrote Mapp v. Ohio",["tom clark"]],
+["James McReynolds",90,"1914–1941 · one of the \"Four Horsemen\"",["mcreynolds"]],
+["Sherman Minton",90,"1949–1956 · the last member of Congress to serve on the Court",["minton"]],
+["Charles Whittaker",90,"1957–1962",["whittaker"]],
+["Stanley Reed",90,"1938–1957",["reed"]],
+["Harold Burton",90,"1945–1958",["burton"]],
+["Wiley Rutledge",90,"1943–1949 · not the John Rutledge from last time",[]],
+["George Sutherland",90,"1922–1938 · born in England",["sutherland"]],
+["James Iredell",90,"1790–1799 · one of the original appointees",["iredell"]],
+["Stephen Field",90,"1863–1897",["field"]],
+["Joseph McKenna",90,"1898–1925",["mckenna"]]],
+gem:["James F. Byrnes",100,"1941–1942 · about fifteen months on the Court, then off to help run the war; later Secretary of State",["byrnes","james byrnes","jimmy byrnes"]],
+rej:[["john roberts","Became Chief. That was Bottom Feeder #1."],["roberts","Which Roberts? John became Chief. Owen didn't."],["john marshall","Became Chief. That was Bottom Feeder #1."],["earl warren","Became Chief. That was Bottom Feeder #1."],["warren burger","Became Chief. That was Bottom Feeder #1."],["william rehnquist","Associate first, then Chief. Doesn't count."],["rehnquist","Associate first, then Chief. Doesn't count."],["charles evans hughes","Associate first, then Chief. Doesn't count."],["harlan fiske stone","Associate first, then Chief. Doesn't count."],["edward white","Associate first, then Chief. Doesn't count."],["john rutledge","Became Chief (briefly). That was last time's Bottom Feeder answer."],["william howard taft","Became Chief. That was Bottom Feeder #1."],["taft","Became Chief. That was Bottom Feeder #1."],["merrick garland","Nominated, never confirmed."],["robert bork","Nominated, rejected. Borked."],["learned hand","Never made it to the Court. Famously."]]},
+
+{q:"Name a writ.",kind:"writ",a:[
+["Habeas corpus",10,"Produce the body: justify this detention",["habeas"]],
+["Certiorari",25,"How almost every case reaches the Supreme Court",["cert"]],
+["Mandamus",25,"Orders an official to do their legal duty"],
+["Subpoena",25,"Technically a writ: show up \"under penalty\"",["subpena"]],
+["Prohibition",50,"A higher court tells a lower one to stop"],
+["Execution",50,"Enforces a money judgment"],
+["Replevin",50,"Get your stuff back"],
+["Attachment",50,"Seizes property to secure a judgment"],
+["Garnishment",50,"Takes it from someone who owes the debtor, like an employer"],
+["Quo warranto",75,"By what authority do you hold that office?"],
+["Error",75,"The old way to appeal",["writ of error"]],
+["Supersedeas",75,"Pauses enforcement while an appeal goes on"],
+["Writs of assistance",75,"Colonial general warrants that helped start the Revolution",["assistance","writ of assistance"]],
+["Possession",75,"Puts the winner back in possession of property",["writ of possession"]],
+["Capias",75,"Arrest the defendant",["capias ad respondendum"]],
+["Praecipe",75,"A command to do something, or show why not"],
+["Coram nobis",90,"Fixes a judgment resting on a fundamental error of fact"],
+["Coram vobis",90,"Coram nobis, but in a higher court"],
+["Fieri facias",90,"Cause it to be made: seize goods to pay a judgment",["fi fa","fifa"]],
+["Scire facias",90,"Show cause why a record shouldn't be enforced or annulled"],
+["Ne exeat",90,"Don't leave the jurisdiction",["ne exeat republica"]],
+["Habeas corpus ad testificandum",90,"Bring a prisoner to testify",["ad testificandum"]],
+["Habeas corpus ad prosequendum",90,"Bring a prisoner to be prosecuted",["ad prosequendum"]],
+["Venire facias",90,"Summons the jury pool",["venire"]],
+["Mittimus",90,"Commits someone to prison"]],
+gem:["Audita querela",100,"A medieval writ for defenses that arise after judgment. Federal prisoners still occasionally try it",[]],
+rej:[["motion to dismiss","A motion, not a writ."],["summary judgment","A motion, not a writ."],["res judicata","Latin, but not a writ."],["habeas","Habeas what? (We'll allow it.)"]]},
+
+{q:"Name a book by John Grisham.",kind:"book",a:[
+["The Firm",10,"1991 · Tom Cruise in the movie"],
+["The Pelican Brief",10,"1992 · Julia Roberts in the movie",["pelican brief"]],
+["A Time to Kill",10,"1989 · his first novel",["time to kill"]],
+["The Client",25,"1993"],
+["The Rainmaker",25,"1995 · Matt Damon in the movie"],
+["The Runaway Jury",25,"1996",["runaway jury"]],
+["The Chamber",50,"1994"],
+["The Partner",50,"1997"],
+["The Street Lawyer",50,"1998"],
+["The Testament",50,"1999"],
+["The Brethren",50,"2000"],
+["The King of Torts",50,"2003"],
+["The Appeal",50,"2008"],
+["Sycamore Row",50,"2013 · back to Clanton"],
+["The Innocent Man",50,"2006 · his first nonfiction book"],
+["A Painted House",50,"2001 · no lawyers, lots of cotton",["painted house"]],
+["The Summons",75,"2002"],
+["The Last Juror",75,"2004"],
+["The Broker",75,"2005"],
+["The Associate",75,"2009"],
+["The Confession",75,"2010"],
+["The Litigators",75,"2011"],
+["The Racketeer",75,"2012"],
+["Gray Mountain",75,"2014"],
+["Rogue Lawyer",75,"2015"],
+["The Whistler",75,"2016"],
+["Camino Island",75,"2017"],
+["The Rooster Bar",75,"2017"],
+["The Reckoning",75,"2018"],
+["The Guardians",75,"2019"],
+["Camino Winds",75,"2020"],
+["A Time for Mercy",75,"2020 · Jake Brigance again",["time for mercy"]],
+["The Judge's List",75,"2021",["judges list"]],
+["The Boys from Biloxi",75,"2022",["boys from biloxi"]],
+["The Exchange",75,"2023 · The Firm, fifteen years later"],
+["Theodore Boone",75,"His series for kids, starting in 2010",["theodore boone kid lawyer","theo boone"]],
+["Ford County",90,"2009 · short stories"],
+["Sooley",90,"2021 · basketball"],
+["Calico Joe",90,"2012 · baseball"],
+["Bleachers",90,"2003 · high school football"],
+["Playing for Pizza",90,"2007 · American football in Italy"],
+["Sparring Partners",90,"2022 · three novellas"],
+["Camino Ghosts",90,"2024"]],
+gem:["Skipping Christmas",100,"2001 · became the movie Christmas with the Kranks. Not one lawyer in it",[]],
+rej:[["to kill a mockingbird","Harper Lee. (She did go to law school, then quit.)"],["the lincoln lawyer","Michael Connelly."],["presumed innocent","Scott Turow."],["a civil action","Jonathan Harr."],["anatomy of a murder","Robert Traver, a pen name for a Michigan Supreme Court Justice."]]},
+
+{q:"Name a legal rule, test, or doctrine named after a case or a person.",kind:"doctrine",a:[
+["Miranda warnings",10,"Miranda v. Arizona (1966) · you have the right to remain silent",["miranda","miranda rights","miranda warning","miranda rule"]],
+["Chevron deference",10,"Chevron v. NRDC (1984) · overruled in 2024",["chevron"]],
+["Terry stop",25,"Terry v. Ohio (1968) · stop-and-frisk",["terry","terry frisk"]],
+["Brady rule",25,"Brady v. Maryland (1963) · hand over evidence that helps the defense",["brady","brady material","brady violation"]],
+["Lemon test",25,"Lemon v. Kurtzman (1971) · abandoned in 2022",["lemon"]],
+["Daubert standard",25,"Daubert v. Merrell Dow (1993) · judging expert testimony",["daubert"]],
+["Batson challenge",50,"Batson v. Kentucky (1986) · no race-based jury strikes",["batson"]],
+["Erie doctrine",50,"Erie Railroad v. Tompkins (1938) · federal courts apply state substantive law",["erie"]],
+["Frye standard",50,"Frye v. United States (1923) · generally accepted science",["frye"]],
+["Hand formula",50,"Judge Learned Hand's B < PL negligence test (1947)",["learned hand formula","learned hand test","bpl","b pl"]],
+["Bivens action",50,"Bivens (1971) · suing federal officers for constitutional violations",["bivens"]],
+["Monell claim",50,"Monell (1978) · suing a city for its policies",["monell"]],
+["Twombly-Iqbal plausibility",50,"Twombly (2007) and Iqbal (2009) · \"Twiqbal\"",["twombly","iqbal","twiqbal","twombly iqbal"]],
+["Strickland test",50,"Strickland v. Washington (1984) · ineffective assistance of counsel",["strickland"]],
+["Younger abstention",75,"Younger v. Harris (1971) · federal courts stay out of state prosecutions",["younger"]],
+["Pullman abstention",75,"Railroad Commission v. Pullman (1941)",["pullman"]],
+["Feres doctrine",75,"Feres v. United States (1950) · service members can't sue for service injuries",["feres"]],
+["Pinkerton liability",75,"Pinkerton v. United States (1946) · liable for co-conspirators' crimes",["pinkerton"]],
+["Allen charge",75,"Allen v. United States (1896) · the \"dynamite charge\" to a stuck jury",["allen","dynamite charge"]],
+["Giglio material",75,"Giglio v. United States (1972) · impeachment evidence on government witnesses",["giglio"]],
+["Jencks Act",75,"Jencks v. United States (1957) · witness statements",["jencks","jencks material"]],
+["Franks hearing",75,"Franks v. Delaware (1978) · lies in the warrant affidavit",["franks"]],
+["Hadley v. Baxendale rule",75,"1854 · damages must be foreseeable",["hadley","hadley v baxendale"]],
+["Faragher-Ellerth defense",75,"1998 · employer defense in harassment cases",["faragher","ellerth","faragher ellerth"]],
+["Penn Central test",75,"Penn Central (1978) · regulatory takings",["penn central"]],
+["Mathews v. Eldridge balancing",75,"1976 · how much process is due",["mathews","mathews v eldridge"]],
+["Rooker-Feldman doctrine",90,"Lower federal courts can't review state judgments",["rooker feldman","rooker"]],
+["Noerr-Pennington doctrine",90,"Petitioning the government is immune from antitrust liability",["noerr pennington","noerr"]],
+["Garmon preemption",90,"San Diego Building Trades v. Garmon (1959) · labor law preemption",["garmon"]],
+["Burford abstention",90,"Burford v. Sun Oil (1943)",["burford"]],
+["Colorado River abstention",90,"Colorado River (1976)",["colorado river"]],
+["Kastigar hearing",90,"Kastigar v. United States (1972) · immunized testimony",["kastigar"]],
+["Zippo test",90,"Zippo Manufacturing v. Zippo Dot Com (1997) · websites and personal jurisdiction",["zippo"]],
+["Rule in Shelley's Case",90,"A medieval property rule, abolished almost everywhere",["shelleys case","shelley"]]],
+gem:["Rule in Wild's Case",100,"1599 · what \"to B and his children\" means when B has no children yet",["wilds case","wild"]],
+rej:[["rule against perpetuities","Not named after anyone. It just feels personal."],["parol evidence rule","Not named after anyone."],["murphys law","Not a legal doctrine. Though it governs litigation."],["occams razor","A philosopher's rule, not a legal one."]]},
+
+{q:"Name a judge who never sat on the U.S. Supreme Court (TV judges count).",kind:"person",a:[
+["Judge Judy",10,"Judith Sheindlin · a real New York family court judge before TV",["judy","judith sheindlin","sheindlin"]],
+["Judge Wapner",25,"Joseph Wapner · the original People's Court",["joseph wapner","wapner"]],
+["Judge Joe Brown",25,"A Memphis criminal court judge before TV",["joe brown"]],
+["Judge Mathis",25,"Greg Mathis · a Michigan state judge before TV",["greg mathis","mathis"]],
+["Lance Ito",25,"Presided over the O.J. Simpson trial",["ito"]],
+["Learned Hand",25,"The greatest judge never to make it to the Court",["hand"]],
+["Richard Posner",50,"Seventh Circuit · law-and-economics",["posner"]],
+["Merrick Garland",50,"D.C. Circuit · nominated in 2016, never got a hearing",["garland"]],
+["Robert Bork",50,"D.C. Circuit · nominated in 1987, rejected",["bork"]],
+["John Sirica",50,"Watergate · made Nixon turn over the tapes",["sirica"]],
+["Marilyn Milian",50,"The People's Court · a Florida judge before TV",["milian","judge milian"]],
+["Julius Hoffman",50,"Presided over the Chicago Seven trial",["julius hoffman"]],
+["Henry Friendly",75,"Second Circuit",["friendly"]],
+["Frank Easterbrook",75,"Seventh Circuit",["easterbrook"]],
+["Constance Baker Motley",75,"1966 · the first Black woman on the federal bench",["motley","constance motley"]],
+["Jed Rakoff",75,"Southern District of New York",["rakoff"]],
+["Roy Bean",75,"\"The Law West of the Pecos,\" a Texas justice of the peace",["judge roy bean"]],
+["Kenneth Starr",75,"D.C. Circuit, before Whitewater",["ken starr","starr"]],
+["Frank M. Johnson",90,"Alabama federal judge who ordered the Selma march allowed",["frank johnson"]],
+["Augustus Hand",90,"Learned Hand's cousin, also on the Second Circuit",[]],
+["Jack Weinstein",90,"Eastern District of New York · mass torts",["weinstein"]],
+["Florence Allen",90,"1934 · the first woman on a federal appeals court",[]],
+["J. Skelly Wright",90,"Ordered New Orleans schools desegregated",["skelly wright"]],
+["Judith Kaye",90,"New York's first woman Chief Judge",["kaye"]]],
+gem:["Isaac Parker",100,"The \"Hanging Judge\" of Fort Smith, Arkansas, 1875–1896",["hanging judge","isaac c parker"]],
+rej:[["judge dredd","Fictional. And not someone you'd want to appear before."],["judge reinhold","An actor. Named Judge."],["judge doom","Fictional. Toon court doesn't count."],["ruth bader ginsburg","Made it to the Supreme Court. We wanted one who didn't."],["sonia sotomayor","Made it to the Supreme Court. We wanted one who didn't."],["thurgood marshall","Made it to the Supreme Court. We wanted one who didn't."],["antonin scalia","Made it to the Supreme Court. We wanted one who didn't."]]},
+
+{q:"Name someone famous who studied law but became famous for something else (not law or politics).",kind:"person",a:[
+["Gerard Butler",10,"Trainee lawyer in Edinburgh, fired a week before qualifying",["butler"]],
+["John Cleese",10,"Read law at Cambridge, then joined the Footlights",["cleese"]],
+["Rebel Wilson",10,"Law degree from the University of New South Wales",["rebel"]],
+["Jerry Springer",25,"Northwestern Law",["springer"]],
+["Geraldo Rivera",25,"Brooklyn Law School",["geraldo"]],
+["Ben Stein",25,"Yale Law · Bueller? Bueller?",["stein"]],
+["John Grisham",25,"Practiced law in Mississippi, then wrote the books in question 4",["grisham"]],
+["Kim Kardashian",25,"Studied through California's law-office apprenticeship",["kardashian"]],
+["Howard Cosell",50,"NYU Law · \"Tell it like it is\"",["cosell"]],
+["Andrea Bocelli",50,"Law degree from the University of Pisa",["bocelli"]],
+["Franz Kafka",50,"Doctorate in law; worked in insurance. Very on brand",["kafka"]],
+["Francis Scott Key",50,"A lawyer who wrote \"The Star-Spangled Banner\"",["key"]],
+["Cole Porter",50,"Enrolled at Harvard Law, switched to music",["porter"]],
+["Steve Young",75,"49ers quarterback, J.D. from BYU",[]],
+["Paul Robeson",75,"Columbia Law, then the stage",["robeson"]],
+["Julio Iglesias",75,"Studied law in Madrid before music",["iglesias"]],
+["Pyotr Tchaikovsky",75,"Trained at the School of Jurisprudence, then a Ministry of Justice clerk",["tchaikovsky"]],
+["Igor Stravinsky",75,"Studied law in St. Petersburg",["stravinsky"]],
+["Robert Louis Stevenson",75,"Called to the Scottish bar in 1875",["rls"]],
+["Wallace Stevens",75,"Insurance lawyer and poet",[]],
+["Studs Terkel",90,"University of Chicago Law",["terkel"]],
+["Wassily Kandinsky",90,"Lectured in law in Moscow before painting",["kandinsky"]],
+["Paul Cézanne",90,"Studied law in Aix before painting",["cezanne"]],
+["Edgar Degas",90,"Enrolled in law school in Paris, then left for art",["degas"]],
+["Johann Wolfgang von Goethe",90,"Trained and briefly practiced law",["goethe"]]],
+gem:["Henri Matisse",100,"Qualified in law and clerked for a lawyer, until an illness and a box of paints",["matisse"]],
+rej:[["barack obama","Politics. We said not politics."],["abraham lincoln","Politics. We said not politics."],["bill clinton","Politics. We said not politics."],["hillary clinton","Politics. We said not politics."],["joe biden","Politics. We said not politics."],["mahatma gandhi","Politics, broadly. Also, he practiced."],["elle woods","Fictional. And famous for law."]]}
+]};
+const CUR=2,ED=(()=>{const n=+new URLSearchParams(location.search).get("n");return DOCKETS[n]?n:CUR})();
+const DOCKET=DOCKETS[ED];
 
 
 const LINK="https://parkpod.app/bottomfeeder";
@@ -420,7 +693,10 @@ const STATES="alabama,alaska,arizona,arkansas,california,colorado,connecticut,de
 const norm=(s,kind)=>{
  let t=String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’'.]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim();
  t=(" "+t+" ").replace(/ united states /g," us ").replace(/ u s /g," us ").replace(/ (versus|vs) /g," v ").replace(/^ the /," ").trim();
- if(kind==="person")t=t.replace(/\b(mr|mrs|ms|lt|lieutenant|chief justice|justice|esq|esquire|attorney)\b/g," ").replace(/\s+/g," ").trim();
+ if(kind==="person")t=t.replace(/\b(mr|mrs|ms|lt|lieutenant|chief justice|justice|esq|esquire|attorney|judge)\b/g," ").replace(/\s+/g," ").trim();
+ if(kind==="amend")t=t.replace(/\b(amendments?|amend|amdt|the|to|constitution|us|of)\b/g," ").replace(/\s+/g," ").trim();
+ if(kind==="writ")t=t.replace(/\b(writs?|of|the|a)\b/g," ").replace(/\s+/g," ").trim();
+ if(kind==="doctrine")t=t.replace(/\b(doctrine|test|rule|standard|hearing|material|challenge|charge|claim|action|warnings?|rights|liability|defense|abstention|deference|in|the|case|act|formula|balancing|preemption)\b/g," ").replace(/\s+/g," ").trim();
  if(kind==="trial")t=t.replace(/\b(the|trials?|case)\b/g," ").replace(/\s+/g," ").trim().replace(/^of /,"");
  if(kind==="circuit")t=t.replace(/\b(us|united|states|court|courts|of|appeals|for|the|circuit|cir)\b/g," ").replace(/\s+/g," ").trim();
  return t;
@@ -638,9 +914,11 @@ function addLink(el,L){if(!L)return;const a=document.createElement("a");a.textCo
 /* ---------- game ---------- */
 const show=id=>{for(const s of ["start","play","end"])$(s).classList.toggle("hide",s!==id)};
 let i=0,results=[],t0=0,tick=null,locked=false,timedOut=false;
-const LIMIT=25000;
-try{$("bench").checked=localStorage.getItem("bf-bench")==="1"}catch(e){}
-$("bench").addEventListener("change",e=>{try{localStorage.setItem("bf-bench",e.target.checked?"1":"0")}catch(err){}});
+const ACC={std:{ms:35000,tag:""},tah:{ms:52500,tag:"Exam time and a half",emo:"📝"},none:{ms:0,tag:"No time limit",emo:"🕰️"}};
+let gameAcc="std",curLim=35000;
+const accSel=()=>(document.querySelector('input[name=acc]:checked')||{}).value||"std";
+try{const v=localStorage.getItem("bf-acc");const el=v&&document.querySelector(`input[name=acc][value=${v}]`);if(el)el.checked=true}catch(e){}
+document.querySelectorAll("input[name=acc]").forEach(el=>el.addEventListener("change",()=>{try{localStorage.setItem("bf-acc",accSel())}catch(e){}}));
 $("ladder").innerHTML=FLOORS.map(F=>`<li><b>${F.num}</b>${F.name}</li>`).join("");
 const isPhone=()=>matchMedia("(max-width:759px)").matches;
 
@@ -652,14 +930,14 @@ async function ask(){
  if(carY!==STOP_Y[0]-CH)await ride(0,true);
  light(-1);toast("");locked=false;
  $("inp").disabled=false;$("sub").disabled=false;$("skip").disabled=false;$("inp").focus();
- const bench=$("bench").checked;$("meter").classList.toggle("hide",bench);$("bar").style.width="100%";
+ curLim=ACC[gameAcc].ms;const bench=!curLim;$("meter").classList.toggle("hide",bench);$("bar").style.width="100%";
  clearInterval(tick);
- if(!bench){t0=Date.now();tick=setInterval(()=>{const left=Math.max(0,LIMIT-(Date.now()-t0));$("bar").style.width=(left/LIMIT*100)+"%";if(!left){clearInterval(tick);submit(false,true)}},100)}
+ if(!bench){t0=Date.now();tick=setInterval(()=>{const left=Math.max(0,curLim-(Date.now()-t0));$("bar").style.width=(left/curLim*100)+"%";if(!left){clearInterval(tick);submit(false,true)}},100)}
 }
 async function aiCheck(qi,raw){
  if(!CHECK_URL)return null;
  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
- try{const res=await fetch(CHECK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({d:1,q:qi,a:raw.slice(0,80)}),signal:ctl.signal});
+ try{const res=await fetch(CHECK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({d:ED,q:qi,a:raw.slice(0,80)}),signal:ctl.signal});
   if(!res.ok)return null;const v=await res.json();return v&&typeof v.correct==="boolean"?v:null}catch(e){return null}finally{clearTimeout(to)}
 }
 async function submit(pass,timeout){
@@ -678,7 +956,7 @@ async function submit(pass,timeout){
    r=again.A?again:{pts:AI_PTS,A:{name:v.canonical,note:v.note},ai:true};
   }else if(v&&v.note)r.msg=v.note;
  }
- const timeLeft=$("bench").checked||(!timedOut&&Date.now()-t0<LIMIT);
+ const timeLeft=!curLim||(!timedOut&&Date.now()-t0<curLim);
  if(!r.pts&&!pass&&!timeout&&timeLeft){
   /* wrong, but the clock is still running: try again */
   const v=$("rv");v.className="v no";v.textContent="✗ NOT ACCEPTED · TRY AGAIN";
@@ -693,7 +971,7 @@ async function submit(pass,timeout){
  r.raw=raw;r.pass=pass;r.timeout=!pass&&!r.pts;r.depth=r.pts?depthOf(r.pts):-1;results.push(r);$("score").textContent=`${total()} PTS`;
  const F=r.pts?FLOORS[r.depth]:null,v=$("rv");
  if(F){v.className="v ok";v.textContent=`✓ +${r.pts} · FLOOR ${F.num} · ${F.name.toUpperCase()}`}
- else{v.className="v no";v.textContent=pass?"PASSED":"TIME'S UP"}
+ else{v.className="v no";v.textContent=pass?"PASSED":"✏️ PENCILS DOWN"}
  $("rans").textContent=r.A?r.A.name:"";$("rans").classList.toggle("hide",!r.A);
  $("rnote").textContent=r.A?r.A.note+(r.fuzzy?" (spelling fixed)":""):"";
  $("rlink").innerHTML="";addLink($("rlink"),linkFor(P,r.A));
@@ -705,7 +983,7 @@ async function submit(pass,timeout){
   light(r.depth);toast(F.line);beep(r.depth>=4?BIG:DING);
  }else{
   const c=$("car");c.classList.remove("shake");void c.getBBox();c.classList.add("shake");
-  toast(pass?"Doors never closed.":"Time's up. Doors never closed.");beep(BUZZ,"sawtooth");
+  toast(pass?"Doors never closed.":"Pencils down. Doors never closed.");beep(BUZZ,"sawtooth");
  }
  $("res").classList.remove("hide");
  if(isPhone())setTimeout(()=>$("res").scrollIntoView({block:"nearest",behavior:"smooth"}),600);
@@ -716,17 +994,20 @@ const overall=()=>depthOf(Math.round(total()/7));
 const emo=r=>r.depth>=0?FLOORS[r.depth].sq:r.pass?"🤐":r.timeout?"⌛":"❌";
 function shareText(){
  const F=FLOORS[overall()];
- return `BOTTOM FEEDER #1\n${results.map(emo).join("")}\n${total()} / 700 · ${F.name}\n${LINK}`;
+ const A=ACC[gameAcc];
+ return `BOTTOM FEEDER #${ED}\n${results.map(emo).join("")}\n${total()} / 700 · ${F.name}${A.tag?`\n${A.emo} Accommodation: ${A.tag.toLowerCase()}`:""}\n${LINK}${ED!==CUR?"?n="+ED:""}`;
 }
 async function finish(){
  const k=overall(),F=FLOORS[k];
  show("end");
  $("hero").innerHTML=sprite(F.v);$("erank").textContent=F.name.toUpperCase();$("etotal").textContent=`${total()} / 700 POINTS`;$("eline").textContent=F.line;
  $("share").textContent=shareText();$("copied").textContent="";
+ const A=ACC[gameAcc];$("eacc").textContent=A.tag?`${A.emo} ACCOMMODATION GRANTED: ${A.tag.toUpperCase()}`:"";$("eacc").classList.toggle("hide",!A.tag);
+ showPlays();$("fbmsg").textContent="";$("fbsend").disabled=false;
  const ul=$("list");ul.innerHTML="";
  DOCKET.forEach((P,j)=>{const r=results[j],rare=P.all.find(a=>a.gem),li=document.createElement("li");
   const q=document.createElement("div");q.className="q";q.textContent=`${j+1}. ${P.q}`;
-  const you=document.createElement("div");you.textContent=r.A?`${FLOORS[r.depth].sq} ${r.A.name} · +${r.pts} · ${FLOORS[r.depth].name}`:`${emo(r)} ${r.blank?(r.pass?"Passed":"Time ran out"):"“"+r.raw.trim()+"”"}`;
+  const you=document.createElement("div");you.textContent=r.A?`${FLOORS[r.depth].sq} ${r.A.name} · +${r.pts} · ${FLOORS[r.depth].name}`:`${emo(r)} ${r.blank?(r.pass?"Passed":"Pencils down"):"“"+r.raw.trim()+"”"}`;
   li.append(q,you);addLink(li,linkFor(P,r.A));
   if(rare!==r.A){const g=document.createElement("div");g.className="mut";g.textContent=`Bottom Feeder answer: ${rare.name} · ${rare.note}`;li.append(g);const L=linkFor(P,rare);if(L){L[0]=L[0].replace("the opinion","it");addLink(li,L)}}
   ul.append(li)});
@@ -739,7 +1020,7 @@ async function copyIt(msg){
  try{await navigator.clipboard.writeText(t);$("copied").textContent=msg||"Copied, with the link.";return true}
  catch(e){const r=document.createRange();r.selectNodeContents($("share"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$("copied").textContent="Couldn't copy automatically. The result is selected: copy it from there.";return false}
 }
-$("go").addEventListener("click",()=>{i=0;results=[];beep([[30,.01]]);ask()});
+$("go").addEventListener("click",()=>{i=0;results=[];gameAcc=accSel();beep([[30,.01]]);countPlay();ask()});
 $("again").addEventListener("click",async()=>{i=0;results=[];show("start");scrollTo({top:0});await ride(0,true);light(-1);toast("")});
 $("form").addEventListener("submit",e=>{e.preventDefault();submit(false)});
 $("skip").addEventListener("click",()=>submit(true));
@@ -749,6 +1030,28 @@ $("shareBtn").addEventListener("click",async()=>{
  if(navigator.share){try{await navigator.share({text:shareText()});return}catch(e){if(e&&e.name==="AbortError")return}}
  copyIt("Sharing isn't available here, so the result and link were copied instead.");
 });
+/* players per day + notes to the creator */
+const API=CHECK_URL.replace(/\/?$/,"/");
+let plays=null;
+function showPlays(){
+ $("edn").textContent=`BOTTOM FEEDER #${ED}`;
+ if(!plays)return;
+ $("plays").textContent=`${plays.today} PLAYING TODAY`;
+ $("eplays").textContent=`You're one of ${plays.today} player${plays.today===1?"":"s"} today (${plays.total} total).`;$("eplays").classList.remove("hide");
+}
+async function loadPlays(){try{const r=await fetch(API+"stats?d="+ED);if(r.ok){plays=await r.json();showPlays()}}catch(e){}}
+async function countPlay(){
+ const k="bf-played-"+ED;try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1")}catch(e){return}
+ try{const r=await fetch(API+"play",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({d:ED})});if(r.ok){plays=await r.json();showPlays()}}catch(e){}
+}
+$("fbsend").addEventListener("click",async()=>{
+ const text=$("fbtext").value.trim();if(!text){$("fbmsg").textContent="Write something first.";$("fbtext").focus();return}
+ $("fbsend").disabled=true;$("fbmsg").textContent="Sending…";
+ try{const r=await fetch(API+"feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({d:ED,text,name:$("fbname").value.trim(),score:total(),rank:FLOORS[overall()].name,acc:ACC[gameAcc].tag})});
+  if(!r.ok)throw 0;$("fbmsg").textContent="Sent. Thank you!";$("fbtext").value=""}
+ catch(e){$("fbmsg").textContent="Couldn't send. Try again in a minute.";$("fbsend").disabled=false}
+});
+showPlays();loadPlays();
 buildWorld();$("carGuy").innerHTML=sprite(FLOORS[0].v);frame();
 window.__bf={judge,DOCKET,shareText,ride};
 }

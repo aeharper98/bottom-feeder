@@ -17,6 +17,15 @@
 // with no build step (the Anthropic SDK would need one).
 
 const QUESTIONS = {
+  "2": [
+    "Name an amendment to the U.S. Constitution (by number or by what it does).",
+    "Name a Supreme Court Justice who never became Chief Justice.",
+    "Name a writ.",
+    "Name a book by John Grisham.",
+    "Name a legal rule, test, or doctrine named after a case or a person.",
+    "Name a judge who never sat on the U.S. Supreme Court (TV judges count).",
+    "Name someone famous who studied law but became famous for something else (not law or politics).",
+  ],
   "1": [
     "Name a Chief Justice of the United States.",
     "Name a fictional lawyer from a movie, TV show or book.",
@@ -30,6 +39,15 @@ const QUESTIONS = {
 
 // Extra judging guidance per question (same order as QUESTIONS).
 const HINTS = {
+  "2": [
+    "Must identify one of the 27 ratified amendments to the U.S. Constitution, by number or by what it does; canonical is like \"First Amendment\" or \"Twenty-First Amendment\". Proposed or unratified amendments (Equal Rights Amendment, Child Labor Amendment) do not count.",
+    "Must be a person who served as an Associate Justice of the U.S. Supreme Court and never became Chief Justice. Anyone who became Chief Justice (including Rehnquist, Hughes, Stone, Edward White and John Rutledge) does not count. Unconfirmed nominees do not count.",
+    "Must be a genuine writ (a formal written court order) from U.S. or English common-law practice, current or historical. Motions, pleadings, statutes, doctrines and Latin phrases that are not writs do not count.",
+    "Must be a book actually written by John Grisham (novels, nonfiction, novellas, short-story collections, and the Theodore Boone series all count). Books by other authors do not count.",
+    "Must be a real legal rule, test, standard or doctrine that is named after a case or a person (e.g. Miranda, Chevron, the Rule in Shelley's Case). Rules not named after a case or person (rule against perpetuities, parol evidence rule) do not count.",
+    "Must be a real, identifiable person who served as a judge on any court (including justices of the peace and TV judges who were real judges, like Judge Judy) and who never sat on the U.S. Supreme Court. Supreme Court Justices and fictional judges do not count.",
+    "Must be a real, famous person who studied law (law school, a law degree, or a legal apprenticeship) but is famous mainly for something other than law or politics: arts, entertainment, sports, business, science. Politicians, judges, and people famous as lawyers do not count.",
+  ],
   "1": [
     "Only people who served as Chief Justice of the United States count (including John Rutledge's recess appointment). Associate Justices who never became Chief do not.",
     "Must be a fictional character who is a lawyer (attorney, barrister, prosecutor, public defender) in a movie, TV show, book, play, comic or video game. Real lawyers do not count. Judges and non-lawyers (e.g. Erin Brockovich, a paralegal) do not count. A last name alone is fine if it clearly points to one well-known fictional lawyer.",
@@ -40,6 +58,78 @@ const HINTS = {
     "Must be the LATER U.S. Supreme Court case that did the overruling. The earlier case that got overruled does not count, nor does a case that merely limited or distinguished precedent.",
   ],
 };
+
+import { DurableObject } from "cloudflare:workers";
+
+// Player counts and notes to the creator, kept in one small SQLite-backed
+// Durable Object (free plan). Counts are public; notes are read with ADMIN_KEY.
+export class Ledger extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS plays(d TEXT, day TEXT, n INTEGER, PRIMARY KEY(d, day))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, d TEXT, name TEXT, text TEXT, score INTEGER, rank TEXT, acc TEXT)");
+  }
+  play(d, day) {
+    this.sql.exec("INSERT INTO plays(d, day, n) VALUES(?, ?, 1) ON CONFLICT(d, day) DO UPDATE SET n = n + 1", d, day);
+    return this.stats(d, day);
+  }
+  stats(d, day) {
+    const total = this.sql.exec("SELECT COALESCE(SUM(n), 0) AS t FROM plays WHERE d = ?", d).one().t;
+    const rows = this.sql.exec("SELECT n FROM plays WHERE d = ? AND day = ?", d, day).toArray();
+    return { total, today: rows.length ? rows[0].n : 0 };
+  }
+  daily() { return this.sql.exec("SELECT d, day, n FROM plays ORDER BY day DESC, d DESC").toArray(); }
+  note(r) {
+    this.sql.exec("INSERT INTO notes(at, d, name, text, score, rank, acc) VALUES(?, ?, ?, ?, ?, ?, ?)", r.at, r.d, r.name, r.text, r.score, r.rank, r.acc);
+  }
+  notes() { return this.sql.exec("SELECT * FROM notes ORDER BY id DESC LIMIT 500").toArray(); }
+}
+
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const page = (title, body) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font:16px/1.5 system-ui;max-width:720px;margin:24px auto;padding:0 16px;color:#1d2747;background:#f7e9a6}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #cdbf7d;padding:6px;text-align:left}.n{white-space:pre-wrap;background:#fffdf0;border:2px solid #1d2747;padding:10px;margin:10px 0}small{color:#5b5f73}</style><h1>${title}</h1>${body}`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+
+async function extras(request, env, origin, path) {
+  const ledger = env.LEDGER.get(env.LEDGER.idFromName("main"));
+  const url = new URL(request.url);
+  if (path === "/stats" && request.method === "GET") {
+    return json(await ledger.stats(String(url.searchParams.get("d") || "1").slice(0, 4), today()), 200, origin);
+  }
+  if (path === "/daily" && request.method === "GET") {
+    const rows = await ledger.daily();
+    const body = rows.length
+      ? `<table><tr><th>Day (Eastern)</th><th>Game</th><th>Players</th></tr>${rows.map((r) => `<tr><td>${esc(r.day)}</td><td>#${esc(r.d)}</td><td>${r.n}</td></tr>`).join("")}</table>`
+      : "<p>No players yet.</p>";
+    return page("Bottom Feeder · players per day", body + "<p><small>Counted once per device per game, when they press START.</small></p>");
+  }
+  if (path === "/notes" && request.method === "GET") {
+    const key = String(env.ADMIN_KEY || "").trim();
+    if (!key || url.searchParams.get("key") !== key) return page("Notes", "<p>Locked.</p>");
+    const rows = await ledger.notes();
+    return page(`Notes to the creator (${rows.length})`, rows.map((r) => `<div class="n">${esc(r.text)}<br><small>${esc(r.name || "anonymous")} · #${esc(r.d)} · ${r.score} pts · ${esc(r.rank)}${r.acc ? " · " + esc(r.acc) : ""} · ${esc(r.at)}</small></div>`).join("") || "<p>No notes yet.</p>");
+  }
+  if (request.method !== "POST") return null;
+  if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: "origin" }, 403, origin);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "bad json" }, 400, origin); }
+  const d = String(body.d || "").slice(0, 4);
+  if (!QUESTIONS[d]) return json({ error: "bad game" }, 400, origin);
+  if (path === "/play") return json(await ledger.play(d, today()), 200, origin);
+  if (path === "/feedback") {
+    const text = String(body.text || "").trim().slice(0, 1000);
+    if (!text) return json({ error: "empty" }, 400, origin);
+    const ip = request.headers.get("CF-Connecting-IP") || "?";
+    const now = Date.now(), recent = (noteHits.get(ip) || []).filter((t) => now - t < 3600e3);
+    if (recent.length >= 10) return json({ error: "slow down" }, 429, origin);
+    recent.push(now); noteHits.set(ip, recent);
+    await ledger.note({ at: new Date().toISOString(), d, text, name: String(body.name || "").trim().slice(0, 60),
+      score: Math.max(0, Math.min(700, Number(body.score) || 0)), rank: String(body.rank || "").slice(0, 30), acc: String(body.acc || "").slice(0, 40) });
+    return json({ ok: true }, 200, origin);
+  }
+  return null;
+}
+const noteHits = new Map();
 
 const ALLOWED_ORIGINS = [
   "https://aeharper98.github.io",
@@ -66,7 +156,7 @@ function cors(origin) {
   const ok = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
   return {
     "Access-Control-Allow-Origin": ok,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin",
   };
@@ -87,6 +177,11 @@ export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
+    const path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
+    if (path !== "/") {
+      const res = await extras(request, env, origin, path);
+      return res || json({ error: "not found" }, 404, origin);
+    }
     if (request.method !== "POST") return json({ error: "POST only" }, 405, origin);
     if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: "origin" }, 403, origin);
 
