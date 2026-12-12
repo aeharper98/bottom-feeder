@@ -74,10 +74,11 @@ export class Ledger extends DurableObject {
     this.sql.exec("INSERT INTO plays(d, day, n) VALUES(?, ?, 1) ON CONFLICT(d, day) DO UPDATE SET n = n + 1", d, day);
     return this.stats(d, day);
   }
+  // Whole-game counts (every edition), so the page can say "281 people played yesterday".
   stats(d, day) {
-    const total = this.sql.exec("SELECT COALESCE(SUM(n), 0) AS t FROM plays WHERE d = ?", d).one().t;
-    const rows = this.sql.exec("SELECT n FROM plays WHERE d = ? AND day = ?", d, day).toArray();
-    return { total, today: rows.length ? rows[0].n : 0 };
+    const on = (x) => this.sql.exec("SELECT COALESCE(SUM(n), 0) AS t FROM plays WHERE day = ?", x).one().t;
+    const total = this.sql.exec("SELECT COALESCE(SUM(n), 0) AS t FROM plays").one().t;
+    return { total, today: on(day), yesterday: on(dayBefore(day)) };
   }
   daily() { return this.sql.exec("SELECT d, day, n FROM plays ORDER BY day DESC, d DESC").toArray(); }
   note(r) {
@@ -87,6 +88,7 @@ export class Ledger extends DurableObject {
 }
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+const dayBefore = (day) => { const t = new Date(day + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const page = (title, body) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font:16px/1.5 system-ui;max-width:720px;margin:24px auto;padding:0 16px;color:#1d2747;background:#f7e9a6}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #cdbf7d;padding:6px;text-align:left}.n{white-space:pre-wrap;background:#fffdf0;border:2px solid #1d2747;padding:10px;margin:10px 0}small{color:#5b5f73}</style><h1>${title}</h1>${body}`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 

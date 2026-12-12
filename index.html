@@ -134,7 +134,7 @@ form .row button{flex:1}
   <div class="row" style="margin-top:14px">
    <button class="go" id="go">START ▼</button>
   </div>
-  <fieldset class="accom"><legend>ACCOMMODATIONS</legend>
+  <fieldset class="accom"><legend>CLOCK</legend>
    <label class="toggle"><input type="radio" name="acc" value="std" checked> Standard (35 sec)</label>
    <label class="toggle"><input type="radio" name="acc" value="tah"> Exam time and a half (52 sec)</label>
    <label class="toggle"><input type="radio" name="acc" value="none"> No time limit</label>
@@ -995,14 +995,14 @@ const emo=r=>r.depth>=0?FLOORS[r.depth].sq:r.pass?"🤐":r.timeout?"⌛":"❌";
 function shareText(){
  const F=FLOORS[overall()];
  const A=ACC[gameAcc];
- return `BOTTOM FEEDER #${ED}\n${results.map(emo).join("")}\n${total()} / 700 · ${F.name}${A.tag?`\n${A.emo} Accommodation: ${A.tag.toLowerCase()}`:""}\n${LINK}${ED!==CUR?"?n="+ED:""}`;
+ return `BOTTOM FEEDER #${ED}\n${results.map(emo).join("")}\n${total()} / 700 · ${F.name}${A.tag?`\n${A.emo} ${A.tag}`:""}\n${LINK}${ED!==CUR?"?n="+ED:""}`;
 }
 async function finish(){
  const k=overall(),F=FLOORS[k];
  show("end");
  $("hero").innerHTML=sprite(F.v);$("erank").textContent=F.name.toUpperCase();$("etotal").textContent=`${total()} / 700 POINTS`;$("eline").textContent=F.line;
  $("share").textContent=shareText();$("copied").textContent="";
- const A=ACC[gameAcc];$("eacc").textContent=A.tag?`${A.emo} ACCOMMODATION GRANTED: ${A.tag.toUpperCase()}`:"";$("eacc").classList.toggle("hide",!A.tag);
+ const A=ACC[gameAcc];$("eacc").textContent=A.tag?`${A.emo} Played with ${A.tag.toLowerCase()}.`:"";$("eacc").classList.toggle("hide",!A.tag);
  showPlays();$("fbmsg").textContent="";$("fbsend").disabled=false;
  const ul=$("list");ul.innerHTML="";
  DOCKET.forEach((P,j)=>{const r=results[j],rare=P.all.find(a=>a.gem),li=document.createElement("li");
@@ -1036,8 +1036,9 @@ let plays=null;
 function showPlays(){
  $("edn").textContent=`BOTTOM FEEDER #${ED}`;
  if(!plays)return;
- $("plays").textContent=`${plays.today} PLAYING TODAY`;
- $("eplays").textContent=`You're one of ${plays.today} player${plays.today===1?"":"s"} today (${plays.total} total).`;$("eplays").classList.remove("hide");
+  const y=plays.yesterday||0,n=y||plays.today||0;if(!n)return;
+ const s=`${n} ${n===1?"person":"people"} played ${y?"yesterday":"today"}`;
+ $("plays").textContent=s.toUpperCase();$("eplays").textContent=s+".";$("eplays").classList.remove("hide");
 }
 async function loadPlays(){try{const r=await fetch(API+"stats?d="+ED);if(r.ok){plays=await r.json();showPlays()}}catch(e){}}
 async function countPlay(){
