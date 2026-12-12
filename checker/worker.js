@@ -18,8 +18,8 @@
 
 const QUESTIONS = {
   "2": [
-    "Name an amendment to the U.S. Constitution (by number or by what it does).",
-    "Name a Supreme Court Justice who never became Chief Justice.",
+    "Name a court case where one side isn't a person. It's a thing.",
+    "Name a crime under old English common law.",
     "Name a writ.",
     "Name a book by John Grisham.",
     "Name a legal rule, test, or doctrine named after a case or a person.",
@@ -40,8 +40,8 @@ const QUESTIONS = {
 // Extra judging guidance per question (same order as QUESTIONS).
 const HINTS = {
   "2": [
-    "Must identify one of the 27 ratified amendments to the U.S. Constitution, by number or by what it does; canonical is like \"First Amendment\" or \"Twenty-First Amendment\". Proposed or unratified amendments (Equal Rights Amendment, Child Labor Amendment) do not count.",
-    "Must be a person who served as an Associate Justice of the U.S. Supreme Court and never became Chief Justice. Anyone who became Chief Justice (including Rehnquist, Hughes, Stone, Edward White and John Rutledge) does not count. Unconfirmed nominees do not count.",
+    "Must be a real, reported court case (any U.S. or English court) in which a party is an object, property, money or other thing rather than a person or organization, e.g. in rem forfeiture cases like United States v. One Book Called Ulysses. canonical is the case name. Ordinary cases between people, companies or governments do not count. Made-up case names do not count.",
+    "Must be a real crime that existed at English common law (before or apart from statute), including obsolete ones. Modern statutory crimes (insider trading, DUI) and torts do not count.",
     "Must be a genuine writ (a formal written court order) from U.S. or English common-law practice, current or historical. Motions, pleadings, statutes, doctrines and Latin phrases that are not writs do not count.",
     "Must be a book actually written by John Grisham (novels, nonfiction, novellas, short-story collections, and the Theodore Boone series all count). Books by other authors do not count.",
     "Must be a real legal rule, test, standard or doctrine that is named after a case or a person (e.g. Miranda, Chevron, the Rule in Shelley's Case). Rules not named after a case or person (rule against perpetuities, parol evidence rule) do not count.",
@@ -195,7 +195,7 @@ export default {
     if (!question || !answer) return json({ error: "bad request" }, 400, origin);
 
     // Cached verdict? (free)
-    const key = new Request(`https://cache.bottom-feeder/v4/${body.d}/${body.q}/${encodeURIComponent(normalize(answer))}`);
+    const key = new Request(`https://cache.bottom-feeder/v5/${body.d}/${body.q}/${encodeURIComponent(normalize(answer))}`);
     const cache = caches.default;
     const hit = await cache.match(key);
     if (hit) {
