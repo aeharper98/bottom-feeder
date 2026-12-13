@@ -17,6 +17,15 @@
 // with no build step (the Anthropic SDK would need one).
 
 const QUESTIONS = {
+  "3": [
+    "Name another word or nickname for a lawyer.",
+    "Name a U.S. President who practiced law.",
+    "Name a famous case about food or drink.",
+    "Name a canon of statutory interpretation.",
+    "Name a fictional law firm.",
+    "Name a court case famous for an animal.",
+    "Name a famous real-life trial lawyer.",
+  ],
   "2": [
     "Name a court case where one side isn't a person. It's a thing.",
     "Name a crime under old English common law.",
@@ -39,6 +48,15 @@ const QUESTIONS = {
 
 // Extra judging guidance per question (same order as QUESTIONS).
 const HINTS = {
+  "3": [
+    "Must be a word, title or nickname that refers to a lawyer, in English or a common foreign-language equivalent, including slang and insults. Words for non-lawyers (paralegal, notary, judge) and the word 'lawyer' itself do not count.",
+    "Must be a U.S. President who was admitted to the bar or actually practiced law. Presidents who only studied law without practicing, and people who were never President, do not count.",
+    "Must be a real, reported court case (any U.S., English or Commonwealth court) that is well known and whose facts center on food or drink. Made-up case names do not count.",
+    "Must be a recognized canon, rule or presumption of statutory interpretation used by U.S. or English courts. Doctrines about precedent, agency deference, or broad judicial philosophies (textualism, originalism) do not count.",
+    "Must be a law firm that exists only in fiction (a TV show, movie, book, comic, game, or a well-known joke name). Real law firms do not count.",
+    "Must be a real, reported court case whose facts famously center on an animal (wild or domestic, including drug-sniffing dogs). Made-up case names do not count.",
+    "Must be a real person (living or dead) who is well known as a trial lawyer, prosecutor or courtroom advocate. Fictional lawyers do not count.",
+  ],
   "2": [
     "Must be a real, reported court case (any U.S. or English court) in which a party is an object, property, money or other thing rather than a person or organization, e.g. in rem forfeiture cases like United States v. One Book Called Ulysses. canonical is the case name. Ordinary cases between people, companies or governments do not count. Made-up case names do not count.",
     "Must be a real crime that existed at English common law (before or apart from statute), including obsolete ones. Modern statutory crimes (insider trading, DUI) and torts do not count.",
